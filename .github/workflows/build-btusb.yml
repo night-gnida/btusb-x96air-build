@@ -38,7 +38,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             gcc-10-arm-linux-gnueabihf make bc kmod python3 libssl-dev bison flex git \
             build-essential ca-certificates 2>&1 | tee apt-install.log
-          arm-linux-gnueabihf-gcc-10 --version | head -1
+          sudo ln -sf arm-linux-gnueabihf-gcc-10 /usr/bin/arm-linux-gnueabihf-gcc
+          arm-linux-gnueabihf-gcc --version | head -1 || true
       - name: Resolve kernel ref (network retry, DPI may reset github)
         id: ref
         run: |
