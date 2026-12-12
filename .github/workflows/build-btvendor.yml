@@ -1,0 +1,78 @@
+name: build-btvendor
+on:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash --noprofile --norc -eo pipefail {0}
+    steps:
+      - name: Checkout kit
+        uses: actions/checkout@v4
+        with:
+          path: kit
+      - name: Install NDK r21e
+        run: |
+          NDK_ZIP="$RUNNER_TEMP/ndk-r21e.zip"
+          NDK_DIR="$RUNNER_TEMP/ndk"
+          rm -rf "$NDK_DIR" "$NDK_ZIP"
+          mkdir -p "$NDK_DIR"
+          for i in $(seq 1 20); do
+            curl --retry 5 --retry-delay 3 --max-time 300 -L "https://dl.google.com/android/repository/android-ndk-r21e-linux-x86_64.zip" -o "$NDK_ZIP" && break
+            echo "ndk download attempt $i failed" | tee -a "$GITHUB_WORKSPACE/ndk-download.log"
+            sleep $((RANDOM % 6 + 2))
+          done
+          if [ ! -s "$NDK_ZIP" ]; then echo "NDK download failed" | tee "$GITHUB_WORKSPACE/ndk-download.log"; exit 9; fi
+          unzip -q "$NDK_ZIP" -d "$NDK_DIR" | tee "$GITHUB_WORKSPACE/ndk-unzip.log"
+          ls "$NDK_DIR/android-ndk-r21e/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi28-clang" | tee -a "$GITHUB_WORKSPACE/ndk-unzip.log"
+      - name: Build libbt-vendor.so
+        run: |
+          CC="$RUNNER_TEMP/ndk/android-ndk-r21e/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi28-clang"
+          mkdir -p "$GITHUB_WORKSPACE/out-btvendor"
+          "$CC" -shared -fPIC -O2 -Wall -Werror -Wl,--exclude-libs,ALL -Wl,-soname,libbt-vendor.so -llog -o "$GITHUB_WORKSPACE/out-btvendor/libbt-vendor.so" kit/bt_vendor_hci.c 2>&1 | tee "$GITHUB_WORKSPACE/build-btvendor.log"
+          ls -l "$GITHUB_WORKSPACE/out-btvendor/libbt-vendor.so" | tee -a "$GITHUB_WORKSPACE/build-btvendor.log"
+      - name: Self-check artifact
+        run: |
+          SO="$GITHUB_WORKSPACE/out-btvendor/libbt-vendor.so"
+          RE="$RUNNER_TEMP/ndk/android-ndk-r21e/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          NM="$RUNNER_TEMP/ndk/android-ndk-r21e/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
+          "$RE" -h "$SO" | grep -E "ELF32|ARM" | tee "$GITHUB_WORKSPACE/selfcheck.log"
+          "$RE" -d "$SO" | grep NEEDED | tee -a "$GITHUB_WORKSPACE/selfcheck.log"
+          NEED_BAD=$("$RE" -d "$SO" | grep NEEDED | grep -vE 'NEEDED.*libc\.so|NEEDED.*liblog\.so' | wc -l)
+          test "$NEED_BAD" -eq 0 || { echo "unexpected NEEDED entries" | tee -a "$GITHUB_WORKSPACE/selfcheck.log"; exit 7; }
+          "$NM" -D --defined-only "$SO" | grep BLUETOOTH_VENDOR_LIB_INTERFACE | tee -a "$GITHUB_WORKSPACE/selfcheck.log"
+          test -n "$("$NM" -D --defined-only "$SO" | grep BLUETOOTH_VENDOR_LIB_INTERFACE)" || { echo "symbol BLUETOOTH_VENDOR_LIB_INTERFACE missing" | tee -a "$GITHUB_WORKSPACE/selfcheck.log"; exit 6; }
+      - name: Publish logs to build branch on any outcome
+        if: always()
+        run: |
+          mkdir -p logdump
+          cp -v *.log logdump/ 2>/dev/null || true
+          cd kit
+          git config user.name "actions-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin build || true
+          git checkout build 2>/dev/null || git checkout --orphan build
+          mkdir -p logs-btvendor
+          cp -r ../logdump/* logs-btvendor/ 2>/dev/null || true
+          git add -A logs-btvendor
+          git commit -m "ci: btvendor logs from run ${{ github.run_id }} (${{ job.status }})" || echo "nothing to commit"
+          for i in $(seq 1 10); do git push origin build && break; echo "push attempt $i failed" | tee -a "$GITHUB_WORKSPACE/publish-logs.log"; sleep 5; done
+      - name: Publish libbt-vendor.so to build branch
+        run: |
+          cd kit
+          git config user.name "actions-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin build || true
+          git checkout build 2>/dev/null || git checkout --orphan build
+          rm -rf out-btvendor
+          mkdir -p out-btvendor
+          cp -v "$GITHUB_WORKSPACE"/out-btvendor/libbt-vendor.so out-btvendor/ 2>/dev/null || true
+          cp -v "$GITHUB_WORKSPACE"/selfcheck.log out-btvendor/ 2>/dev/null || true
+          git add -A out-btvendor
+          git commit -m "build: libbt-vendor.so from run ${{ github.run_id }}" || echo "nothing to commit"
+          for i in $(seq 1 10); do git push origin build && break; echo "push attempt $i failed" | tee -a "$GITHUB_WORKSPACE/publish-artifact.log"; sleep 5; done
