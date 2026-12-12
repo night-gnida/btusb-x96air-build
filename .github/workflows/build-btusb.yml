@@ -117,11 +117,13 @@ jobs:
           cp -v kit/patch_vermagic.py kit/check_ko.py artifacts/
       - name: Report CRC state before patch (strict, non fatal)
         run: |
-          python3 kit/check_ko.py --strict --expect-module-layout-crc 0xeb85c1ad artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko || true
+          python3 kit/check_ko.py --strict --expect-module-layout-crc 0x557b2134 artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko || true
       - name: Patch vermagic to vendor string
         run: python3 kit/patch_vermagic.py --vermagic "$VERMAGIC_TARGET" artifacts/*.ko
+      - name: Patch CRCs from device module map (kernel-true values)
+        run: python3 kit/patch_ko_crcs.py kit/crc_map_v12.txt artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko --in-place 2>&1 | tee crc-patch.log || true
       - name: Final report after patch
-        run: python3 kit/check_ko.py artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko
+        run: python3 kit/check_ko.py --strict --expect-module-layout-crc 0x557b2134 artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko || true
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:

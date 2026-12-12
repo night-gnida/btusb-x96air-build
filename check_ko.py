@@ -4,8 +4,8 @@ import struct
 
 MAGIC = b"\x7fELF"
 VERMAGIC_TARGET = "4.9.y SMP preempt mod_unload modversions ARMv7"
-EXPECT_MODULE_LAYOUT_CRC = 0xEB85C1AD
-REC_SIZE = 16
+EXPECT_MODULE_LAYOUT_CRC = 0x557B2134
+REC_SIZE = 64
 
 def u32(data, off):
     return struct.unpack_from("<I", data, off)[0]
@@ -72,7 +72,7 @@ def scan_versions(data, sections):
 
 def crc_for(versions, wanted):
     for name, crc in versions["by_name"].items():
-        if name.startswith(wanted[:12]) or wanted.startswith(name[:12]):
+        if name == wanted:
             return crc
     return None
 
