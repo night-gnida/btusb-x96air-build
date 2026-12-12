@@ -25,7 +25,7 @@ int __system_property_get(const char *name, char *value);
 #define BTPROTO_HCI_LOCAL 1
 #define HCI_CHANNEL_USER_LOCAL 1
 #define HCI_DEV_NONE_LOCAL 0xffff
-#define HCIDEVUP_LOCAL 0x400448c9
+#define HCIDEVDOWN_LOCAL 0x400448ca
 
 struct sockaddr_hci_local {
     sa_family_t hci_family;
@@ -66,17 +66,23 @@ static int get_hci_index(void) {
 static int hci_open_dev(int dev) {
     int fd = socket(PF_BLUETOOTH_LOCAL, SOCK_RAW, BTPROTO_HCI_LOCAL);
     if (fd < 0) return -1;
-    if (ioctl(fd, HCIDEVUP_LOCAL, dev) < 0 && errno != EALREADY) {
-        __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "HCIDEVUP hci%d failed errno=%d", dev, errno);
-    }
     struct sockaddr_hci_local addr;
     memset(&addr, 0, sizeof(addr));
     addr.hci_family = AF_BLUETOOTH_LOCAL;
     addr.hci_dev = (unsigned short)dev;
     addr.hci_channel = HCI_CHANNEL_USER_LOCAL;
     if (bind(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
-        close(fd);
-        return -1;
+        if (errno != EBUSY) {
+            __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "bind hci%d failed errno=%d", dev, errno);
+            close(fd);
+            return -1;
+        }
+        ioctl(fd, HCIDEVDOWN_LOCAL, dev);
+        if (bind(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
+            __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "bind hci%d after down failed errno=%d", dev, errno);
+            close(fd);
+            return -1;
+        }
     }
     return fd;
 }
@@ -114,12 +120,19 @@ static ssize_t drain_hci(void) {
         return n;
     }
     int t = hci_classify(buf, (size_t)n);
-    if (t == 0) return n;
+    size_t head = 0;
+    size_t total = (size_t)n;
+    if (buf[0] >= H4_ACL && buf[0] <= H4_EVT) {
+        head = 0;
+    } else {
+        if (t == 0) return n;
+        head = 1;
+        total = (size_t)n + 1;
+    }
     uint8_t out[RX_BUF + 1];
-    out[0] = (uint8_t)t;
-    memcpy(out + 1, buf, (size_t)n);
+    if (head) out[0] = (uint8_t)t;
+    memcpy(out + head, buf, (size_t)n);
     size_t off = 0;
-    size_t total = (size_t)n + 1;
     while (off < total && !g_stop) {
         ssize_t w = send(g_sp[1], out + off, total - off, MSG_NOSIGNAL);
         if (w > 0) {
