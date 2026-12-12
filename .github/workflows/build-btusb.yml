@@ -94,7 +94,7 @@ jobs:
       - name: Full build to get Module.symvers (CRC source for modpost)
         working-directory: linux-4.9
         run: |
-          make ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE HOSTCC=$HOSTCC KCFLAGS="$KCFLAGS" -j$(nproc) vmlinux 2>&1 | tee ../build-vmlinux.log
+          make ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE HOSTCC=$HOSTCC KCFLAGS="$KCFLAGS" KBUILD_VERBOSE=1 -j$(nproc) vmlinux 2>&1 | tee ../build-vmlinux.log
           test -s Module.symvers && wc -l Module.symvers
       - name: modules_prepare
         working-directory: linux-4.9
