@@ -23,7 +23,7 @@ jobs:
         shell: bash --noprofile --norc -eo pipefail {0}
     env:
       ARCH: arm
-      CROSS_COMPILE: arm-linux-gnueabihf-
+      CROSS_COMPILE: arm-linux-gnueabi-
       HOSTCC: gcc-9
       HOSTCFLAGS: "-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89 -fcommon"
       KCFLAGS: "-fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member"
@@ -37,10 +37,10 @@ jobs:
         run: |
           sudo apt-get update 2>&1 | tee apt-update.log
           sudo apt-get install -y --no-install-recommends \
-            gcc-10-arm-linux-gnueabihf gcc-9 make bc kmod python3 libssl-dev bison flex git \
+            gcc-10-arm-linux-gnueabi gcc-9 make bc kmod python3 libssl-dev bison flex git \
             build-essential ca-certificates 2>&1 | tee apt-install.log
-          sudo ln -sf arm-linux-gnueabihf-gcc-10 /usr/bin/arm-linux-gnueabihf-gcc
-          arm-linux-gnueabihf-gcc --version | head -1 || true
+          sudo ln -sf arm-linux-gnueabi-gcc-10 /usr/bin/arm-linux-gnueabi-gcc
+          arm-linux-gnueabi-gcc --version | head -1 || true
       - name: Resolve kernel ref (network retry, DPI may reset github)
         id: ref
         run: |
@@ -90,7 +90,9 @@ jobs:
           grep -E "CONFIG_BT_HCIBTUSB=|CONFIG_BT_HCIBTUSB_BCM=|CONFIG_BT_BCM=|CONFIG_BT_INTEL=|CONFIG_BT_RTL=|CONFIG_BT_QCA=" .config || true
       - name: olddefconfig
         working-directory: linux-4.9
-        run: make ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE HOSTCC=$HOSTCC olddefconfig 2>&1 | tee olddefconfig.log
+        run: |
+          make ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE HOSTCC=$HOSTCC olddefconfig 2>&1 | tee olddefconfig.log
+          grep -E "CONFIG_CPU_V7=|CONFIG_CPU_32v5|CONFIG_CPU_32v7=|CONFIG_ARCH_MULTI_V7=" .config | tee -a olddefconfig.log
       - name: Full build to get Module.symvers (CRC source for modpost)
         working-directory: linux-4.9
         run: |
