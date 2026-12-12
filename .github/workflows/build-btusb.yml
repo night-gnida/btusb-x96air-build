@@ -63,16 +63,20 @@ jobs:
         run: |
           REPO="${{ github.event.inputs.kernel_repo }}"
           SHA="${{ steps.ref.outputs.sha }}"
+          if [ -z "$REPO" ]; then REPO="https://github.com/torvalds/linux"; fi
           if [ -z "$SHA" ]; then echo "ref not resolved"; exit 9; fi
           rm -rf linux-4.9
           git init linux-4.9
           git -C linux-4.9 remote add origin "$REPO"
+          ok=0
           for i in $(seq 1 25); do
-            if git -C linux-4.9 fetch --depth=1 origin "$SHA" 2>/dev/null; then break; fi
-            echo "fetch attempt $i failed, retry"; sleep $((RANDOM % 6 + 2))
+            if git -C linux-4.9 fetch --depth=1 origin "$SHA" 2>&1 | tee clone.log | tail -3; ok=1; break; fi
+            echo "fetch attempt $i failed, retry" | tee -a clone.log; sleep $((RANDOM % 6 + 2))
           done
-          git -C linux-4.9 checkout "$SHA" 2>&1 | tail -2
-          cd linux-4.9 && git log --oneline -1 && ls drivers/bluetooth/btusb.c
+          if [ "$ok" != 1 ]; then echo "clone failed after retries" | tee -a clone.log; exit 10; fi
+          git -C linux-4.9 checkout "$SHA" 2>&1 | tee -a clone.log | tail -2
+          git -C linux-4.9 log --oneline -1 | tee -a clone.log
+          ls linux-4.9/drivers/bluetooth/btusb.c | tee -a clone.log
       - name: Place vendor config
         run: |
           cp kit/config_v12.txt linux-4.9/.config
@@ -88,10 +92,10 @@ jobs:
             -d CONFIG_BT_HCIBTUSB_QCA \
             -d CONFIG_BT_RTL \
             -d CONFIG_BT_QCA
-          grep -E "CONFIG_BT_HCIBTUSB=|CONFIG_BT_HCIBTUSB_BCM=|CONFIG_BT_BCM=|CONFIG_BT_INTEL=|CONFIG_BT_RTL=|CONFIG_BT_QCA=" .config
+          grep -E "CONFIG_BT_HCIBTUSB=|CONFIG_BT_HCIBTUSB_BCM=|CONFIG_BT_BCM=|CONFIG_BT_INTEL=|CONFIG_BT_RTL=|CONFIG_BT_QCA=" .config || true
       - name: olddefconfig
         working-directory: linux-4.9
-        run: make ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE HOSTCC=$HOSTCC olddefconfig
+        run: make ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE HOSTCC=$HOSTCC olddefconfig 2>&1 | tee olddefconfig.log
       - name: Full build to get Module.symvers (CRC source for modpost)
         working-directory: linux-4.9
         run: |
@@ -99,7 +103,7 @@ jobs:
           test -s Module.symvers && wc -l Module.symvers
       - name: modules_prepare
         working-directory: linux-4.9
-        run: make ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE HOSTCC=$HOSTCC KCFLAGS="$KCFLAGS" modules_prepare
+        run: make ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE HOSTCC=$HOSTCC KCFLAGS="$KCFLAGS" modules_prepare 2>&1 | tee modules-prepare.log
       - name: Build bluetooth modules
         working-directory: linux-4.9
         run: |
