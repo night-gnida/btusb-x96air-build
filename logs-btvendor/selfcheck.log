@@ -1,3 +1,4 @@
   Class:                             ELF32
   Machine:                           ARM
+  0x00000001 (NEEDED)             Shared library: [liblog.so]
   0x00000001 (NEEDED)             Shared library: [libc.so]
