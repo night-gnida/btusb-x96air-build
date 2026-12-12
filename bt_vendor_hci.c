@@ -164,14 +164,14 @@ static int stream_feed(uint8_t *buf, size_t len) {
         size_t hdr = 0;
         size_t plen = 0;
         uint8_t t = rd[done];
-        if (t == H4_CMD) hdr = HCI_CMD_HDR;
-        else if (t == H4_ACL) hdr = HCI_ACL_HDR;
-        else hdr = HCI_SCO_HDR;
-        if (rd_len - done < 1 + hdr) break;
-        if (t == H4_CMD) plen = rd[done + 2];
-        else if (t == H4_ACL) plen = (size_t)rd[done + 2] | ((size_t)rd[done + 3] << 8);
-        else plen = rd[done + 2];
-        size_t total = 1 + hdr + plen;
+        if (t == H4_CMD) hdr = HCI_CMD_HDR + 1;
+        else if (t == H4_ACL) hdr = HCI_ACL_HDR + 1;
+        else hdr = HCI_SCO_HDR + 1;
+        if (rd_len - done < hdr) break;
+        if (t == H4_CMD) plen = rd[done + 3];
+        else if (t == H4_ACL) plen = (size_t)rd[done + 3] | ((size_t)rd[done + 4] << 8);
+        else plen = rd[done + 3];
+        size_t total = hdr + plen;
         if (rd_len - done < total) break;
         __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "tx type=%d len=%d %02x %02x %02x",
                             (int)t, (int)total, rd[done + 1], rd[done + 2], rd[done + 3]);
