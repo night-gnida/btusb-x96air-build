@@ -56,6 +56,7 @@ static int get_hci_index(void) {
         int v = atoi(buf);
         if (v >= 0) idx = v;
     }
+    __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "hci index=%d prop=%d", idx, r);
     return idx;
 }
 
@@ -225,6 +226,7 @@ static int userial_open(int *fd_list) {
         return -1;
     }
     fd_list[0] = g_sp[0];
+    __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "userial open hci=%d fd=%d", get_hci_index(), g_sp[0]);
     return 1;
 }
 
@@ -248,6 +250,7 @@ static void userial_close(void) {
 static int init(const bt_vendor_callbacks_t *p_cb, unsigned char *local_bdaddr) {
     (void)local_bdaddr;
     g_cb = p_cb;
+    __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "init callbacks=%p", (void *)p_cb);
     return 0;
 }
 
@@ -282,6 +285,7 @@ static int op(bt_vendor_opcode_t opcode, void *param) {
     case BT_VND_OP_A2DP_OFFLOAD_STOP:
         return 0;
     default:
+        __android_log_print(ANDROID_LOG_WARN, LOG_TAG, "unknown opcode=%d", opcode);
         return -1;
     }
 }
