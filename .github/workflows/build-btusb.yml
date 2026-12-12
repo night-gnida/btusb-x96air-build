@@ -117,8 +117,11 @@ jobs:
           python3 kit/check_ko.py --strict --expect-module-layout-crc 0x557b2134 artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko || true
       - name: Patch vermagic to vendor string
         run: python3 kit/patch_vermagic.py --vermagic "$VERMAGIC_TARGET" artifacts/*.ko
-      - name: Patch CRCs from device module map (kernel-true values)
-        run: python3 kit/patch_ko_crcs.py kit/crc_map_v12.txt artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko --in-place 2>&1 | tee crc-patch.log || true
+      - name: Patch CRCs from device map (kernel-true values, per file)
+        run: |
+          for f in artifacts/*.ko; do
+            python3 kit/patch_ko_crcs.py kit/crc_map_v12.txt "$f" --in-place
+          done 2>&1 | tee crc-patch.log
       - name: Final report after patch
         run: python3 kit/check_ko.py --strict --expect-module-layout-crc 0x557b2134 artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko || true
       - name: Upload artifacts
@@ -149,18 +152,16 @@ jobs:
           for i in $(seq 1 10); do git push origin build && break; echo "push attempt $i failed"; sleep 5; done
       - name: Publish modules to build branch (no API needed to fetch)
         run: |
-          mkdir -p out
-          cp artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko artifacts/Module.symvers out/ 2>/dev/null || true
-          cp artifacts/check_ko.py artifacts/patch_vermagic.py out/
-          cp build-vmlinux.log build-modules.log out/
           cd kit
           git config user.name "actions-bot"
           git config user.email "actions@users.noreply.github.com"
           git fetch origin build || true
           git checkout build 2>/dev/null || git checkout --orphan build
-          git rm -rf --cached . >/dev/null 2>&1 || true
-          git add -A ../out 2>/dev/null || true
-          mkdir -p out && cp -r ../out/* out/
+          rm -rf out
+          mkdir -p out
+          cp -v "$GITHUB_WORKSPACE"/artifacts/*.ko out/ || true
+          cp -v "$GITHUB_WORKSPACE"/artifacts/Module.symvers out/ || true
+          cp -v "$GITHUB_WORKSPACE"/artifacts/check_ko.py "$GITHUB_WORKSPACE"/artifacts/patch_ko_crcs.py "$GITHUB_WORKSPACE"/artifacts/patch_vermagic.py out/ || true
           git add -A out
-          git commit -m "build: btusb modules from kernel ${{ github.event.inputs.kernel_ref || 'v4.9' }} ($(git -C ../linux-4.9 rev-parse --short HEAD 2>/dev/null || echo n/a))" || echo "nothing to commit"
+          git commit -m "build: btusb modules from run ${{ github.run_id }}" || echo "nothing to commit"
           for i in $(seq 1 10); do git push origin build && break; echo "push attempt $i failed"; sleep 5; done
