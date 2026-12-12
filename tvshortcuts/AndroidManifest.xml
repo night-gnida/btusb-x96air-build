@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="eu.kolia.tvshortcuts"
+    android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28"/>
+    <application android:label="TV Shortcuts" android:icon="@mipmap/ic_play">
+        <activity android:name=".PlayActivity" android:label="Google Play"
+            android:icon="@mipmap/ic_play" android:banner="@mipmap/ic_play"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <meta-data android:name="target.pkg" android:value="com.android.vending"/>
+        </activity>
+        <activity android:name=".VancedActivity" android:label="YouTube Vanced"
+            android:icon="@mipmap/ic_vanced" android:banner="@mipmap/ic_vanced"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <meta-data android:name="target.pkg" android:value="com.vanced.android.youtube"/>
+        </activity>
+    </application>
+</manifest>

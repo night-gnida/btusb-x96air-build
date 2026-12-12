@@ -1,0 +1,57 @@
+name: build-tvshortcuts
+on:
+  push:
+    branches: [main]
+    paths: ["tvshortcuts/**", ".github/workflows/build-tvshortcuts.yml"]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash --noprofile --norc -eo pipefail {0}
+    steps:
+      - name: Checkout kit
+        uses: actions/checkout@v4
+      - name: Locate Android SDK components
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" | tee env.log
+          ls "$ANDROID_HOME/build-tools" | tee -a env.log
+          ls "$ANDROID_HOME/platforms" | tee -a env.log
+      - name: Build APK (aapt2 + javac + d8 + apksigner)
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          PLAT=$(ls -d "$ANDROID_HOME"/platforms/* | sort -V | tail -1)
+          echo "BT=$BT PLAT=$PLAT" | tee env.log
+          cd tvshortcuts
+          "$BT/aapt2" compile --dir res -o res.zip 2>&1 | tee ../aapt2-compile.log
+          "$BT/aapt2" link -o base.apk -I "$PLAT/android.jar" --manifest AndroidManifest.xml \
+            --java gen --auto-add-overlay res.zip 2>&1 | tee ../aapt2-link.log
+          find src gen -name "*.java" > sources.txt
+          javac -source 8 -target 8 -nowarn -classpath "$PLAT/android.jar" -d classes @sources.txt 2>&1 | tee ../javac.log
+          "$BT/d8" --lib "$PLAT/android.jar" --release --min-api 21 --output dexout $(find classes -name "*.class") 2>&1 | tee ../d8.log
+          cp base.apk signed.apk
+          cd dexout && zip -j ../signed.apk classes.dex && cd ..
+          keytool -genkeypair -keystore ks.jks -storepass android -keypass android -alias k \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=tvshortcuts" 2>&1 | tee ../keytool.log || true
+          "$BT/apksigner" sign --ks ks.jks --ks-pass pass:android --key-pass pass:android --out tvshortcuts.apk signed.apk 2>&1 | tee ../apksigner.log
+          "$BT/aapt2" dump badging tvshortcuts.apk 2>&1 | tee ../badging.log
+          grep -q "leanback-launcher" ../badging.log
+          test -s tvshortcuts.apk
+      - name: Publish to build branch
+        if: always()
+        run: |
+          mkdir -p logdump && cp -v *.log logdump/ 2>/dev/null || true
+          cd kit
+          git config user.name "actions-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin build || true
+          git checkout build 2>/dev/null || git checkout --orphan build
+          mkdir -p out-tvshortcuts logs-tvshortcuts
+          cp -v "$GITHUB_WORKSPACE/tvshortcuts/tvshortcuts.apk" out-tvshortcuts/ || echo "no apk"
+          cp -r ../logdump/* logs-tvshortcuts/ 2>/dev/null || true
+          git add -A out-tvshortcuts logs-tvshortcuts
+          git commit -m "build: tvshortcuts from run ${{ github.run_id }} (${{ job.status }})" || echo "nothing to commit"
+          for i in $(seq 1 10); do git push origin build && break; echo "push attempt $i failed"; sleep 5; done
