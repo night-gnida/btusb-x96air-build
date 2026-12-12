@@ -2,6 +2,7 @@
 
 #include <android/log.h>
 #include <errno.h>
+#include <sys/ioctl.h>
 #include <poll.h>
 #include <pthread.h>
 #include <stdlib.h>
@@ -24,6 +25,7 @@ int __system_property_get(const char *name, char *value);
 #define BTPROTO_HCI_LOCAL 1
 #define HCI_CHANNEL_USER_LOCAL 1
 #define HCI_DEV_NONE_LOCAL 0xffff
+#define HCIDEVUP_LOCAL 0x400448c9
 
 struct sockaddr_hci_local {
     sa_family_t hci_family;
@@ -47,6 +49,7 @@ static int g_sp[2] = {-1, -1};
 static int g_hci_fd = -1;
 static pthread_t g_thread;
 static volatile int g_stop = 1;
+static volatile int g_thread_running = 0;
 
 static int get_hci_index(void) {
     char buf[16] = {0};
@@ -63,6 +66,9 @@ static int get_hci_index(void) {
 static int hci_open_dev(int dev) {
     int fd = socket(PF_BLUETOOTH_LOCAL, SOCK_RAW, BTPROTO_HCI_LOCAL);
     if (fd < 0) return -1;
+    if (ioctl(fd, HCIDEVUP_LOCAL, dev) < 0 && errno != EALREADY) {
+        __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "HCIDEVUP hci%d failed errno=%d", dev, errno);
+    }
     struct sockaddr_hci_local addr;
     memset(&addr, 0, sizeof(addr));
     addr.hci_family = AF_BLUETOOTH_LOCAL;
@@ -225,6 +231,7 @@ static int userial_open(int *fd_list) {
         g_hci_fd = -1;
         return -1;
     }
+    g_thread_running = 1;
     fd_list[0] = g_sp[0];
     __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "userial open hci=%d fd=%d", get_hci_index(), g_sp[0]);
     return 1;
@@ -236,7 +243,10 @@ static void userial_close(void) {
         close(g_sp[0]);
         g_sp[0] = -1;
     }
-    pthread_join(g_thread, NULL);
+    if (g_thread_running) {
+        pthread_join(g_thread, NULL);
+        g_thread_running = 0;
+    }
     if (g_hci_fd >= 0) {
         close(g_hci_fd);
         g_hci_fd = -1;
