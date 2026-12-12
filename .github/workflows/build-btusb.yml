@@ -61,22 +61,28 @@ jobs:
           exit 8
       - name: Clone kernel tree (retry on DPI resets)
         run: |
+          set -x
+          echo "clone begin $(date -u +%H:%M:%S) repo=${{ github.event.inputs.kernel_repo }} sha=${{ steps.ref.outputs.sha }}" | tee clone.log
           REPO="${{ github.event.inputs.kernel_repo }}"
           SHA="${{ steps.ref.outputs.sha }}"
           if [ -z "$REPO" ]; then REPO="https://github.com/torvalds/linux"; fi
-          if [ -z "$SHA" ]; then echo "ref not resolved"; exit 9; fi
+          if [ -z "$SHA" ]; then echo "ref not resolved" | tee -a clone.log; exit 9; fi
           rm -rf linux-4.9
-          git init linux-4.9
-          git -C linux-4.9 remote add origin "$REPO"
+          echo "rm done" | tee -a clone.log
+          git init linux-4.9 2>&1 | tee -a clone.log
+          git -C linux-4.9 remote add origin "$REPO" 2>&1 | tee -a clone.log
+          echo "init+remote done" | tee -a clone.log
           ok=0
           for i in $(seq 1 25); do
-            if git -C linux-4.9 fetch --depth=1 origin "$SHA" 2>&1 | tee clone.log | tail -3; ok=1; break; fi
+            echo "fetch attempt $i" | tee -a clone.log
+            if git -C linux-4.9 fetch --depth=1 origin "$SHA" 2>&1 | tee -a clone.log | tail -3; ok=1; break; fi
             echo "fetch attempt $i failed, retry" | tee -a clone.log; sleep $((RANDOM % 6 + 2))
           done
           if [ "$ok" != 1 ]; then echo "clone failed after retries" | tee -a clone.log; exit 10; fi
           git -C linux-4.9 checkout "$SHA" 2>&1 | tee -a clone.log | tail -2
           git -C linux-4.9 log --oneline -1 | tee -a clone.log
           ls linux-4.9/drivers/bluetooth/btusb.c | tee -a clone.log
+          echo "clone ok" | tee -a clone.log
       - name: Place vendor config
         run: |
           cp kit/config_v12.txt linux-4.9/.config
