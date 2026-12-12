@@ -4,14 +4,14 @@ scripts/kconfig/conf  --silentoldconfig Kconfig
   WRAP    arch/arm/include/generated/asm/clkdev.h
   WRAP    arch/arm/include/generated/asm/cputime.h
   WRAP    arch/arm/include/generated/asm/current.h
-  WRAP    arch/arm/include/generated/asm/emergency-restart.h
-  WRAP    arch/arm/include/generated/asm/early_ioremap.h
-  WRAP    arch/arm/include/generated/asm/errno.h
   CHK     include/generated/uapi/linux/version.h
+  WRAP    arch/arm/include/generated/asm/early_ioremap.h
+  WRAP    arch/arm/include/generated/asm/emergency-restart.h
+  UPD     include/generated/uapi/linux/version.h
+  WRAP    arch/arm/include/generated/asm/errno.h
   WRAP    arch/arm/include/generated/asm/exec.h
   WRAP    arch/arm/include/generated/asm/ioctl.h
   WRAP    arch/arm/include/generated/asm/ipcbuf.h
-  UPD     include/generated/uapi/linux/version.h
   WRAP    arch/arm/include/generated/asm/irq_regs.h
   WRAP    arch/arm/include/generated/asm/kdebug.h
   WRAP    arch/arm/include/generated/asm/local.h
@@ -20,12 +20,12 @@ scripts/kconfig/conf  --silentoldconfig Kconfig
   WRAP    arch/arm/include/generated/asm/msgbuf.h
   WRAP    arch/arm/include/generated/asm/msi.h
   WRAP    arch/arm/include/generated/asm/param.h
-  WRAP    arch/arm/include/generated/asm/parport.h
   WRAP    arch/arm/include/generated/asm/poll.h
+  HOSTCC  scripts/basic/bin2c
+  WRAP    arch/arm/include/generated/asm/parport.h
   WRAP    arch/arm/include/generated/asm/preempt.h
   WRAP    arch/arm/include/generated/asm/resource.h
   WRAP    arch/arm/include/generated/asm/rwsem.h
-  HOSTCC  scripts/basic/bin2c
   WRAP    arch/arm/include/generated/asm/seccomp.h
   WRAP    arch/arm/include/generated/asm/segment.h
   WRAP    arch/arm/include/generated/asm/sembuf.h
@@ -39,8 +39,8 @@ scripts/kconfig/conf  --silentoldconfig Kconfig
   WRAP    arch/arm/include/generated/asm/termbits.h
   WRAP    arch/arm/include/generated/asm/termios.h
   WRAP    arch/arm/include/generated/asm/timex.h
-  WRAP    arch/arm/include/generated/asm/trace_clock.h
   WRAP    arch/arm/include/generated/asm/unaligned.h
+  WRAP    arch/arm/include/generated/asm/trace_clock.h
   HOSTCC  scripts/dtc/dtc.o
   HOSTCC  scripts/genksyms/genksyms.o
   CC      scripts/mod/empty.o
@@ -58,31 +58,33 @@ scripts/kconfig/conf  --silentoldconfig Kconfig
   HOSTCC  scripts/mod/modpost.o
   HOSTCC  scripts/dtc/fstree.o
   HOSTCC  scripts/genksyms/lex.lex.o
-  UPD     include/config/kernel.release
-  HOSTCC  scripts/selinux/genheaders/genheaders
   HOSTCC  scripts/dtc/data.o
-  HOSTCC  scripts/selinux/mdp/mdp
+  UPD     include/config/kernel.release
   HOSTCC  scripts/dtc/livetree.o
-  HOSTCC  scripts/kallsyms
-  HOSTCC  scripts/dtc/treesource.o
   HOSTCC  scripts/mod/file2alias.o
+  HOSTCC  scripts/dtc/treesource.o
   HOSTLD  scripts/genksyms/genksyms
-  CHK     include/generated/utsrelease.h
-  UPD     include/generated/utsrelease.h
+  HOSTCC  scripts/selinux/genheaders/genheaders
   HOSTCC  scripts/dtc/srcpos.o
   HOSTCC  scripts/dtc/checks.o
-  HOSTCC  scripts/dtc/util.o
-  GEN     include/generated/mach-types.h
-  SHIPPED scripts/dtc/dtc-lexer.lex.c
-  HOSTCC  scripts/conmakehash
-  HOSTCC  scripts/recordmcount
-  SHIPPED scripts/dtc/dtc-parser.tab.h
-  SHIPPED scripts/dtc/dtc-parser.tab.c
-  HOSTCC  scripts/dtc/dtc-lexer.lex.o
-  HOSTCC  scripts/sortextable
+  HOSTCC  scripts/kallsyms
+  HOSTCC  scripts/selinux/mdp/mdp
   HOSTLD  scripts/mod/modpost
+  HOSTCC  scripts/dtc/util.o
+  CHK     include/generated/utsrelease.h
+  UPD     include/generated/utsrelease.h
+  SHIPPED scripts/dtc/dtc-lexer.lex.c
+  SHIPPED scripts/dtc/dtc-parser.tab.h
+  HOSTCC  scripts/conmakehash
+  GEN     include/generated/mach-types.h
+  HOSTCC  scripts/recordmcount
+  HOSTCC  scripts/sortextable
+  SHIPPED scripts/dtc/dtc-parser.tab.c
+  HOSTCC  scripts/asn1_compiler
+  HOSTCC  scripts/dtc/dtc-lexer.lex.o
   HOSTCC  scripts/dtc/dtc-parser.tab.o
   CC      kernel/bounds.s
+  CHK     include/generated/timeconst.h
 In file included from ./include/linux/kernel.h:11,
                  from ./include/asm-generic/bug.h:13,
                  from ./arch/arm/include/asm/bug.h:59,
@@ -92,26 +94,23 @@ In file included from ./include/linux/kernel.h:11,
 ./include/linux/log2.h:22:1: warning: ignoring attribute ‘noreturn’ because it conflicts with attribute ‘const’ [-Wattributes]
    22 | int ____ilog2_NaN(void);
       | ^~~
-  CHK     include/generated/timeconst.h
-  UPD     include/generated/timeconst.h
+  HOSTLD  scripts/dtc/dtc
   CHK     include/generated/bounds.h
   UPD     include/generated/bounds.h
+/usr/bin/ld: scripts/dtc/dtc-parser.tab.o:(.bss+0x10): multiple definition of `yylloc'; scripts/dtc/dtc-lexer.lex.o:(.bss+0x0): first defined here
+collect2: error: ld returned 1 exit status
+make[2]: *** [scripts/Makefile.host:116: scripts/dtc/dtc] Error 1
+make[1]: *** [scripts/Makefile.build:544: scripts/dtc] Error 2
+make: *** [Makefile:560: scripts] Error 2
+make: *** Waiting for unfinished jobs....
+  UPD     include/generated/timeconst.h
   CC      arch/arm/kernel/asm-offsets.s
-  HOSTCC  scripts/asn1_compiler
 In file included from ./include/linux/kernel.h:11,
                  from ./include/linux/sched.h:17,
                  from arch/arm/kernel/asm-offsets.c:14:
 ./include/linux/log2.h:22:1: warning: ignoring attribute ‘noreturn’ because it conflicts with attribute ‘const’ [-Wattributes]
    22 | int ____ilog2_NaN(void);
       | ^~~
-  HOSTLD  scripts/dtc/dtc
-/usr/bin/ld: scripts/dtc/dtc-parser.tab.o:(.bss+0x10): multiple definition of `yylloc'; scripts/dtc/dtc-lexer.lex.o:(.bss+0x0): first defined here
-collect2: error: ld returned 1 exit status
-make[2]: *** [scripts/Makefile.host:116: scripts/dtc/dtc] Error 1
-make[1]: *** [scripts/Makefile.build:544: scripts/dtc] Error 2
-make[1]: *** Waiting for unfinished jobs....
   CHK     include/generated/asm-offsets.h
   UPD     include/generated/asm-offsets.h
   CALL    scripts/checksyscalls.sh
-make: *** [Makefile:560: scripts] Error 2
-make: *** Waiting for unfinished jobs....
