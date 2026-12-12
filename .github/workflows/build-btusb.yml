@@ -24,7 +24,7 @@ jobs:
     env:
       ARCH: arm
       CROSS_COMPILE: arm-linux-gnueabihf-
-      HOSTCC: gcc-10
+      HOSTCC: gcc-9
       HOSTCFLAGS: "-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89 -fcommon"
       KCFLAGS: "-fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member"
       VERMAGIC_TARGET: "4.9.y SMP preempt mod_unload modversions ARMv7"
@@ -37,7 +37,7 @@ jobs:
         run: |
           sudo apt-get update 2>&1 | tee apt-update.log
           sudo apt-get install -y --no-install-recommends \
-            gcc-10-arm-linux-gnueabihf make bc kmod python3 libssl-dev bison flex git \
+            gcc-10-arm-linux-gnueabihf gcc-9 make bc kmod python3 libssl-dev bison flex git \
             build-essential ca-certificates 2>&1 | tee apt-install.log
           sudo ln -sf arm-linux-gnueabihf-gcc-10 /usr/bin/arm-linux-gnueabihf-gcc
           arm-linux-gnueabihf-gcc --version | head -1 || true
