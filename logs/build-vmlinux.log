@@ -1,88 +1,111 @@
+make -f ./Makefile silentoldconfig
+make -f ./scripts/Makefile.build obj=scripts/basic
+rm -f .tmp_quiet_recordmcount
+make -f ./scripts/Makefile.build obj=scripts/kconfig silentoldconfig
+mkdir -p include/config include/generated
+test -e include/generated/autoksyms.h || \
+    touch   include/generated/autoksyms.h
 scripts/kconfig/conf  --silentoldconfig Kconfig
-  CHK     include/config/kernel.release
-  WRAP    arch/arm/include/generated/asm/bitsperlong.h
-  WRAP    arch/arm/include/generated/asm/clkdev.h
-  WRAP    arch/arm/include/generated/asm/cputime.h
-  WRAP    arch/arm/include/generated/asm/current.h
-  WRAP    arch/arm/include/generated/asm/early_ioremap.h
-  WRAP    arch/arm/include/generated/asm/emergency-restart.h
-  WRAP    arch/arm/include/generated/asm/errno.h
-  WRAP    arch/arm/include/generated/asm/exec.h
-  WRAP    arch/arm/include/generated/asm/ioctl.h
-  CHK     include/generated/uapi/linux/version.h
-  WRAP    arch/arm/include/generated/asm/ipcbuf.h
-  UPD     include/generated/uapi/linux/version.h
-  WRAP    arch/arm/include/generated/asm/irq_regs.h
-  WRAP    arch/arm/include/generated/asm/kdebug.h
-  WRAP    arch/arm/include/generated/asm/local.h
-  WRAP    arch/arm/include/generated/asm/local64.h
-  WRAP    arch/arm/include/generated/asm/mm-arch-hooks.h
-  WRAP    arch/arm/include/generated/asm/msgbuf.h
-  WRAP    arch/arm/include/generated/asm/msi.h
-  WRAP    arch/arm/include/generated/asm/param.h
-  WRAP    arch/arm/include/generated/asm/parport.h
-  HOSTCC  scripts/basic/bin2c
-  WRAP    arch/arm/include/generated/asm/poll.h
-  WRAP    arch/arm/include/generated/asm/preempt.h
-  WRAP    arch/arm/include/generated/asm/resource.h
-  WRAP    arch/arm/include/generated/asm/rwsem.h
-  WRAP    arch/arm/include/generated/asm/seccomp.h
-  WRAP    arch/arm/include/generated/asm/segment.h
-  WRAP    arch/arm/include/generated/asm/sembuf.h
-  WRAP    arch/arm/include/generated/asm/serial.h
-  WRAP    arch/arm/include/generated/asm/shmbuf.h
-  WRAP    arch/arm/include/generated/asm/siginfo.h
-  WRAP    arch/arm/include/generated/asm/simd.h
-  WRAP    arch/arm/include/generated/asm/sizes.h
-  WRAP    arch/arm/include/generated/asm/socket.h
-  WRAP    arch/arm/include/generated/asm/sockios.h
-  WRAP    arch/arm/include/generated/asm/termbits.h
-  WRAP    arch/arm/include/generated/asm/termios.h
-  WRAP    arch/arm/include/generated/asm/trace_clock.h
-  WRAP    arch/arm/include/generated/asm/timex.h
-  WRAP    arch/arm/include/generated/asm/unaligned.h
-  HOSTCC  scripts/dtc/dtc.o
-  HOSTCC  scripts/genksyms/genksyms.o
-  CC      scripts/mod/empty.o
-  HOSTCC  scripts/mod/mk_elfconfig
-  HOSTCC  scripts/dtc/flattree.o
-  CC      scripts/mod/devicetable-offsets.s
-  MKELF   scripts/mod/elfconfig.h
-  GEN     scripts/mod/devicetable-offsets.h
-  HOSTCC  scripts/mod/sumversion.o
-  SHIPPED scripts/genksyms/parse.tab.c
-  SHIPPED scripts/genksyms/lex.lex.c
-  SHIPPED scripts/genksyms/keywords.hash.c
-  SHIPPED scripts/genksyms/parse.tab.h
-  HOSTCC  scripts/genksyms/parse.tab.o
-  HOSTCC  scripts/mod/modpost.o
-  HOSTCC  scripts/dtc/fstree.o
-  HOSTCC  scripts/genksyms/lex.lex.o
-  HOSTCC  scripts/dtc/data.o
-  UPD     include/config/kernel.release
-  HOSTCC  scripts/mod/file2alias.o
-  HOSTCC  scripts/dtc/livetree.o
-  HOSTCC  scripts/dtc/treesource.o
-  HOSTLD  scripts/genksyms/genksyms
-  CHK     include/generated/utsrelease.h
-  UPD     include/generated/utsrelease.h
-  HOSTCC  scripts/dtc/srcpos.o
-  HOSTCC  scripts/selinux/genheaders/genheaders
-  HOSTCC  scripts/kallsyms
-  HOSTLD  scripts/mod/modpost
-  HOSTCC  scripts/dtc/checks.o
-  HOSTCC  scripts/dtc/util.o
-  HOSTCC  scripts/selinux/mdp/mdp
-  HOSTCC  scripts/conmakehash
-  HOSTCC  scripts/recordmcount
-  SHIPPED scripts/dtc/dtc-lexer.lex.c
-  SHIPPED scripts/dtc/dtc-parser.tab.h
-  SHIPPED scripts/dtc/dtc-parser.tab.c
-  HOSTCC  scripts/dtc/dtc-lexer.lex.o
-  HOSTCC  scripts/dtc/dtc-parser.tab.o
-  GEN     include/generated/mach-types.h
-  HOSTCC  scripts/sortextable
-  CC      kernel/bounds.s
+set -e; : '  CHK     include/config/kernel.release'; mkdir -p include/config/; 	echo "4.9.0$(/bin/bash ./scripts/setlocalversion .)" < include/config/auto.conf > include/config/kernel.release.tmp; if [ -r include/config/kernel.release ] && cmp -s include/config/kernel.release include/config/kernel.release.tmp; then rm -f include/config/kernel.release.tmp; else : '  UPD     include/config/kernel.release'; mv -f include/config/kernel.release.tmp include/config/kernel.release; fi
+make -f ./scripts/Makefile.asm-generic \
+            src=asm obj=arch/arm/include/generated/asm
+set -e; : '  CHK     include/generated/uapi/linux/version.h'; mkdir -p include/generated/uapi/linux/; 	(echo \#define LINUX_VERSION_CODE 264448; echo '#define KERNEL_VERSION(a,b,c) (((a) << 16) + ((b) << 8) + (c))';) < Makefile > include/generated/uapi/linux/version.h.tmp; if [ -r include/generated/uapi/linux/version.h ] && cmp -s include/generated/uapi/linux/version.h include/generated/uapi/linux/version.h.tmp; then rm -f include/generated/uapi/linux/version.h.tmp; else : '  UPD     include/generated/uapi/linux/version.h'; mv -f include/generated/uapi/linux/version.h.tmp include/generated/uapi/linux/version.h; fi
+  echo "#include <asm-generic/bitsperlong.h>" >arch/arm/include/generated/asm/bitsperlong.h
+  echo "#include <asm-generic/clkdev.h>" >arch/arm/include/generated/asm/clkdev.h
+  echo "#include <asm-generic/cputime.h>" >arch/arm/include/generated/asm/cputime.h
+  echo "#include <asm-generic/current.h>" >arch/arm/include/generated/asm/current.h
+  echo "#include <asm-generic/early_ioremap.h>" >arch/arm/include/generated/asm/early_ioremap.h
+  echo "#include <asm-generic/emergency-restart.h>" >arch/arm/include/generated/asm/emergency-restart.h
+  echo "#include <asm-generic/errno.h>" >arch/arm/include/generated/asm/errno.h
+  echo "#include <asm-generic/ioctl.h>" >arch/arm/include/generated/asm/ioctl.h
+make -f ./scripts/Makefile.build obj=scripts/basic
+  echo "#include <asm-generic/exec.h>" >arch/arm/include/generated/asm/exec.h
+  echo "#include <asm-generic/ipcbuf.h>" >arch/arm/include/generated/asm/ipcbuf.h
+  echo "#include <asm-generic/irq_regs.h>" >arch/arm/include/generated/asm/irq_regs.h
+  echo "#include <asm-generic/kdebug.h>" >arch/arm/include/generated/asm/kdebug.h
+rm -f include/linux/version.h
+  echo "#include <asm-generic/local.h>" >arch/arm/include/generated/asm/local.h
+  echo "#include <asm-generic/local64.h>" >arch/arm/include/generated/asm/local64.h
+  echo "#include <asm-generic/mm-arch-hooks.h>" >arch/arm/include/generated/asm/mm-arch-hooks.h
+  echo "#include <asm-generic/msi.h>" >arch/arm/include/generated/asm/msi.h
+  echo "#include <asm-generic/msgbuf.h>" >arch/arm/include/generated/asm/msgbuf.h
+  echo "#include <asm-generic/param.h>" >arch/arm/include/generated/asm/param.h
+  echo "#include <asm-generic/parport.h>" >arch/arm/include/generated/asm/parport.h
+  echo "#include <asm-generic/poll.h>" >arch/arm/include/generated/asm/poll.h
+  echo "#include <asm-generic/preempt.h>" >arch/arm/include/generated/asm/preempt.h
+  echo "#include <asm-generic/resource.h>" >arch/arm/include/generated/asm/resource.h
+  echo "#include <asm-generic/rwsem.h>" >arch/arm/include/generated/asm/rwsem.h
+  echo "#include <asm-generic/seccomp.h>" >arch/arm/include/generated/asm/seccomp.h
+  gcc-9 -Wp,-MD,scripts/basic/.bin2c.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89     -o scripts/basic/bin2c scripts/basic/bin2c.c  
+  echo "#include <asm-generic/segment.h>" >arch/arm/include/generated/asm/segment.h
+  echo "#include <asm-generic/sembuf.h>" >arch/arm/include/generated/asm/sembuf.h
+  echo "#include <asm-generic/serial.h>" >arch/arm/include/generated/asm/serial.h
+  echo "#include <asm-generic/shmbuf.h>" >arch/arm/include/generated/asm/shmbuf.h
+  echo "#include <asm-generic/siginfo.h>" >arch/arm/include/generated/asm/siginfo.h
+  echo "#include <asm-generic/simd.h>" >arch/arm/include/generated/asm/simd.h
+  echo "#include <asm-generic/sizes.h>" >arch/arm/include/generated/asm/sizes.h
+  echo "#include <asm-generic/socket.h>" >arch/arm/include/generated/asm/socket.h
+  echo "#include <asm-generic/sockios.h>" >arch/arm/include/generated/asm/sockios.h
+  echo "#include <asm-generic/termbits.h>" >arch/arm/include/generated/asm/termbits.h
+  echo "#include <asm-generic/termios.h>" >arch/arm/include/generated/asm/termios.h
+  echo "#include <asm-generic/timex.h>" >arch/arm/include/generated/asm/timex.h
+  echo "#include <asm-generic/trace_clock.h>" >arch/arm/include/generated/asm/trace_clock.h
+  echo "#include <asm-generic/unaligned.h>" >arch/arm/include/generated/asm/unaligned.h
+make -f ./scripts/Makefile.asm-generic \
+            src=uapi/asm obj=arch/arm/include/generated/uapi/asm
+rm -f .tmp_quiet_recordmcount
+make -f ./scripts/Makefile.build obj=scripts
+make -f ./scripts/Makefile.build obj=scripts/dtc
+make -f ./scripts/Makefile.build obj=scripts/genksyms
+make -f ./scripts/Makefile.build obj=scripts/mod
+  gcc-9 -Wp,-MD,scripts/dtc/.dtc.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/dtc -Iscripts/dtc/libfdt -c -o scripts/dtc/dtc.o scripts/dtc/dtc.c
+  gcc-9 -Wp,-MD,scripts/genksyms/.genksyms.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89     -c -o scripts/genksyms/genksyms.o scripts/genksyms/genksyms.c
+  arm-linux-gnueabihf-gcc -Wp,-MD,scripts/mod/.empty.o.d -nostdinc -isystem /usr/lib/gcc-cross/arm-linux-gnueabihf/10/include -I./arch/arm/include -I./arch/arm/include/generated/uapi -I./arch/arm/include/generated  -I./include -I./arch/arm/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -mlittle-endian -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -fno-dwarf2-cfi-asm -fno-omit-frame-pointer -mapcs -mno-sched-prolog -fno-ipa-sra -mabi=aapcs-linux -mno-thumb-interwork -mfpu=vfp -funwind-tables -marm -D__LINUX_ARM_ARCH__=7 -march=armv5t -Wa,-march=armv7-a -msoft-float -Uarm -fno-delete-null-pointer-checks -Wno-frame-address -O2 -Wframe-larger-than=2048 -fstack-protector-strong -Wno-unused-but-set-variable -Wno-unused-const-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -g -pg -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -Werror=incompatible-pointer-types -fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member    -DKBUILD_BASENAME='"empty"'  -DKBUILD_MODNAME='"empty"' -c -o scripts/mod/.tmp_empty.o scripts/mod/empty.c
+  if [ "-pg" = "-pg" ]; then if [ scripts/mod/empty.o != "scripts/mod/empty.o" ]; then ./scripts/recordmcount  "scripts/mod/empty.o"; fi; fi;
+  gcc-9 -Wp,-MD,scripts/mod/.mk_elfconfig.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89     -o scripts/mod/mk_elfconfig scripts/mod/mk_elfconfig.c  
+  cat scripts/genksyms/parse.tab.c_shipped > scripts/genksyms/parse.tab.c
+  cat scripts/genksyms/lex.lex.c_shipped > scripts/genksyms/lex.lex.c
+  cat scripts/genksyms/keywords.hash.c_shipped > scripts/genksyms/keywords.hash.c
+  cat scripts/genksyms/parse.tab.h_shipped > scripts/genksyms/parse.tab.h
+  gcc-9 -Wp,-MD,scripts/genksyms/.parse.tab.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/genksyms -c -o scripts/genksyms/parse.tab.o scripts/genksyms/parse.tab.c
+  gcc-9 -Wp,-MD,scripts/dtc/.flattree.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/dtc -Iscripts/dtc/libfdt -c -o scripts/dtc/flattree.o scripts/dtc/flattree.c
+  arm-linux-gnueabihf-gcc -Wp,-MD,scripts/mod/.devicetable-offsets.s.d -nostdinc -isystem /usr/lib/gcc-cross/arm-linux-gnueabihf/10/include -I./arch/arm/include -I./arch/arm/include/generated/uapi -I./arch/arm/include/generated  -I./include -I./arch/arm/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -mlittle-endian -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -fno-dwarf2-cfi-asm -fno-omit-frame-pointer -mapcs -mno-sched-prolog -fno-ipa-sra -mabi=aapcs-linux -mno-thumb-interwork -mfpu=vfp -funwind-tables -marm -D__LINUX_ARM_ARCH__=7 -march=armv5t -Wa,-march=armv7-a -msoft-float -Uarm -fno-delete-null-pointer-checks -Wno-frame-address -O2 -Wframe-larger-than=2048 -fstack-protector-strong -Wno-unused-but-set-variable -Wno-unused-const-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -g -pg -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -Werror=incompatible-pointer-types -fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member    -DKBUILD_BASENAME='"devicetable_offsets"'  -DKBUILD_MODNAME='"devicetable_offsets"'  -fverbose-asm -S -o scripts/mod/devicetable-offsets.s scripts/mod/devicetable-offsets.c
+  scripts/mod/mk_elfconfig < scripts/mod/empty.o > scripts/mod/elfconfig.h
+  	(set -e; echo "#ifndef __DEVICETABLE_OFFSETS_H__"; echo "#define __DEVICETABLE_OFFSETS_H__"; echo "/*"; echo " * DO NOT MODIFY."; echo " *"; echo " * This file was generated by Kbuild"; echo " *"; echo " */"; echo ""; sed -ne 	"/^->/{s:->#\(.*\):/*  */:; s:^->\([^ ]*\) [\$#]*\([-0-9]*\) \(.*\):#define   /*  */:; s:^->\([^ ]*\) [\$#]*\([^ ]*\) \(.*\):#define   /*  */:; s:->::; p;}" scripts/mod/devicetable-offsets.s; echo ""; echo "#endif" ) > scripts/mod/devicetable-offsets.h
+  gcc-9 -Wp,-MD,scripts/mod/.sumversion.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89     -c -o scripts/mod/sumversion.o scripts/mod/sumversion.c
+make -f ./scripts/Makefile.build obj=scripts/selinux
+make -f ./scripts/Makefile.build obj=scripts/selinux/genheaders
+  gcc-9 -Wp,-MD,scripts/selinux/genheaders/.genheaders.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89   -Isecurity/selinux/include  -o scripts/selinux/genheaders/genheaders scripts/selinux/genheaders/genheaders.c  
+  gcc-9 -Wp,-MD,scripts/genksyms/.lex.lex.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/genksyms -c -o scripts/genksyms/lex.lex.o scripts/genksyms/lex.lex.c
+make -f ./scripts/Makefile.build obj=scripts/selinux/mdp
+  gcc-9 -Wp,-MD,scripts/selinux/mdp/.mdp.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89   -Isecurity/selinux/include  -o scripts/selinux/mdp/mdp scripts/selinux/mdp/mdp.c  
+  gcc-9 -Wp,-MD,scripts/mod/.modpost.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89     -c -o scripts/mod/modpost.o scripts/mod/modpost.c
+  gcc-9 -Wp,-MD,scripts/dtc/.fstree.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/dtc -Iscripts/dtc/libfdt -c -o scripts/dtc/fstree.o scripts/dtc/fstree.c
+  gcc-9 -Wp,-MD,scripts/mod/.file2alias.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89     -c -o scripts/mod/file2alias.o scripts/mod/file2alias.c
+  gcc-9 -Wp,-MD,scripts/dtc/.data.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/dtc -Iscripts/dtc/libfdt -c -o scripts/dtc/data.o scripts/dtc/data.c
+  gcc-9 -Wp,-MD,scripts/dtc/.livetree.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/dtc -Iscripts/dtc/libfdt -c -o scripts/dtc/livetree.o scripts/dtc/livetree.c
+  gcc-9  -o scripts/genksyms/genksyms scripts/genksyms/genksyms.o scripts/genksyms/parse.tab.o scripts/genksyms/lex.lex.o  
+  gcc-9 -Wp,-MD,scripts/dtc/.treesource.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/dtc -Iscripts/dtc/libfdt -c -o scripts/dtc/treesource.o scripts/dtc/treesource.c
+  gcc-9 -Wp,-MD,scripts/.kallsyms.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89   -I./tools/include  -o scripts/kallsyms scripts/kallsyms.c  
+  gcc-9 -Wp,-MD,scripts/dtc/.srcpos.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/dtc -Iscripts/dtc/libfdt -c -o scripts/dtc/srcpos.o scripts/dtc/srcpos.c
+set -e; : '  CHK     include/generated/utsrelease.h'; mkdir -p include/generated/; 	if [ `echo -n "4.9.0" | wc -c ` -gt 64 ]; then echo '"4.9.0" exceeds 64 characters' >&2; exit 1; fi; (echo \#define UTS_RELEASE \"4.9.0\";) < include/config/kernel.release > include/generated/utsrelease.h.tmp; if [ -r include/generated/utsrelease.h ] && cmp -s include/generated/utsrelease.h include/generated/utsrelease.h.tmp; then rm -f include/generated/utsrelease.h.tmp; else : '  UPD     include/generated/utsrelease.h'; mv -f include/generated/utsrelease.h.tmp include/generated/utsrelease.h; fi
+  gcc-9 -Wp,-MD,scripts/dtc/.checks.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/dtc -Iscripts/dtc/libfdt -c -o scripts/dtc/checks.o scripts/dtc/checks.c
+  gcc-9  -o scripts/mod/modpost scripts/mod/modpost.o scripts/mod/file2alias.o scripts/mod/sumversion.o  
+  gcc-9 -Wp,-MD,scripts/dtc/.util.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/dtc -Iscripts/dtc/libfdt -c -o scripts/dtc/util.o scripts/dtc/util.c
+  gcc-9 -Wp,-MD,scripts/.conmakehash.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89   -I./tools/include  -o scripts/conmakehash scripts/conmakehash.c  
+mkdir -p .tmp_versions 
+  cat scripts/dtc/dtc-lexer.lex.c_shipped > scripts/dtc/dtc-lexer.lex.c
+  cat scripts/dtc/dtc-parser.tab.h_shipped > scripts/dtc/dtc-parser.tab.h
+  cat scripts/dtc/dtc-parser.tab.c_shipped > scripts/dtc/dtc-parser.tab.c
+  gcc-9 -Wp,-MD,scripts/dtc/.dtc-lexer.lex.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/dtc -Iscripts/dtc/libfdt -c -o scripts/dtc/dtc-lexer.lex.o scripts/dtc/dtc-lexer.lex.c
+  gcc-9 -Wp,-MD,scripts/.recordmcount.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89   -I./tools/include  -o scripts/recordmcount scripts/recordmcount.c  
+  gcc-9 -Wp,-MD,scripts/dtc/.dtc-parser.tab.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89    -Iscripts/dtc -Iscripts/dtc/libfdt -c -o scripts/dtc/dtc-parser.tab.o scripts/dtc/dtc-parser.tab.c
+make -f ./scripts/Makefile.build obj=arch/arm/tools include/generated/mach-types.h
+  mkdir -p include/generated/ && awk -f arch/arm/tools/gen-mach-types arch/arm/tools/mach-types > include/generated/mach-types.h || { rm -f include/generated/mach-types.h; /bin/false; }
+  gcc-9 -Wp,-MD,scripts/.sortextable.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89   -I./tools/include -I./tools/include -o scripts/sortextable scripts/sortextable.c  
+make -f ./scripts/Makefile.build obj=.
+mkdir -p kernel/
+  arm-linux-gnueabihf-gcc -Wp,-MD,kernel/.bounds.s.d -nostdinc -isystem /usr/lib/gcc-cross/arm-linux-gnueabihf/10/include -I./arch/arm/include -I./arch/arm/include/generated/uapi -I./arch/arm/include/generated  -I./include -I./arch/arm/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -mlittle-endian -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -fno-dwarf2-cfi-asm -fno-omit-frame-pointer -mapcs -mno-sched-prolog -fno-ipa-sra -mabi=aapcs-linux -mno-thumb-interwork -mfpu=vfp -funwind-tables -marm -D__LINUX_ARM_ARCH__=7 -march=armv5t -Wa,-march=armv7-a -msoft-float -Uarm -fno-delete-null-pointer-checks -Wno-frame-address -O2 -Wframe-larger-than=2048 -fstack-protector-strong -Wno-unused-but-set-variable -Wno-unused-const-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -g -pg -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -Werror=incompatible-pointer-types -fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member    -DKBUILD_BASENAME='"bounds"'  -DKBUILD_MODNAME='"bounds"'  -fverbose-asm -S -o kernel/bounds.s kernel/bounds.c
 In file included from ./include/linux/kernel.h:11,
                  from ./include/asm-generic/bug.h:13,
                  from ./arch/arm/include/asm/bug.h:59,
@@ -92,26 +115,27 @@ In file included from ./include/linux/kernel.h:11,
 ./include/linux/log2.h:22:1: warning: ignoring attribute ‘noreturn’ because it conflicts with attribute ‘const’ [-Wattributes]
    22 | int ____ilog2_NaN(void);
       | ^~~
-  CHK     include/generated/timeconst.h
-  UPD     include/generated/timeconst.h
-  CHK     include/generated/bounds.h
-  UPD     include/generated/bounds.h
-  CC      arch/arm/kernel/asm-offsets.s
-  HOSTLD  scripts/dtc/dtc
-  HOSTCC  scripts/asn1_compiler
+set -e; : '  CHK     include/generated/timeconst.h'; mkdir -p include/generated/; 	(echo 250 | bc -q kernel/time/timeconst.bc ) < kernel/time/timeconst.bc > include/generated/timeconst.h.tmp; if [ -r include/generated/timeconst.h ] && cmp -s include/generated/timeconst.h include/generated/timeconst.h.tmp; then rm -f include/generated/timeconst.h.tmp; else : '  UPD     include/generated/timeconst.h'; mv -f include/generated/timeconst.h.tmp include/generated/timeconst.h; fi
+set -e; : '  CHK     include/generated/bounds.h'; mkdir -p include/generated/; 	(set -e; echo "#ifndef __LINUX_BOUNDS_H__"; echo "#define __LINUX_BOUNDS_H__"; echo "/*"; echo " * DO NOT MODIFY."; echo " *"; echo " * This file was generated by Kbuild"; echo " */"; echo ""; sed -ne 	"/^->/{s:->#\(.*\):/* \1 */:; s:^->\([^ ]*\) [\$#]*\([-0-9]*\) \(.*\):#define \1 \2 /* \3 */:; s:^->\([^ ]*\) [\$#]*\([^ ]*\) \(.*\):#define \1 \2 /* \3 */:; s:->::; p;}"; echo ""; echo "#endif" ) < kernel/bounds.s > include/generated/bounds.h.tmp; if [ -r include/generated/bounds.h ] && cmp -s include/generated/bounds.h include/generated/bounds.h.tmp; then rm -f include/generated/bounds.h.tmp; else : '  UPD     include/generated/bounds.h'; mv -f include/generated/bounds.h.tmp include/generated/bounds.h; fi
+mkdir -p arch/arm/kernel/
+  arm-linux-gnueabihf-gcc -Wp,-MD,arch/arm/kernel/.asm-offsets.s.d -nostdinc -isystem /usr/lib/gcc-cross/arm-linux-gnueabihf/10/include -I./arch/arm/include -I./arch/arm/include/generated/uapi -I./arch/arm/include/generated  -I./include -I./arch/arm/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -mlittle-endian -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -fno-dwarf2-cfi-asm -fno-omit-frame-pointer -mapcs -mno-sched-prolog -fno-ipa-sra -mabi=aapcs-linux -mno-thumb-interwork -mfpu=vfp -funwind-tables -marm -D__LINUX_ARM_ARCH__=7 -march=armv5t -Wa,-march=armv7-a -msoft-float -Uarm -fno-delete-null-pointer-checks -Wno-frame-address -O2 -Wframe-larger-than=2048 -fstack-protector-strong -Wno-unused-but-set-variable -Wno-unused-const-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -g -pg -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -Werror=incompatible-pointer-types -fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member    -DKBUILD_BASENAME='"asm_offsets"'  -DKBUILD_MODNAME='"asm_offsets"'  -fverbose-asm -S -o arch/arm/kernel/asm-offsets.s arch/arm/kernel/asm-offsets.c
 In file included from ./include/linux/kernel.h:11,
                  from ./include/linux/sched.h:17,
                  from arch/arm/kernel/asm-offsets.c:14:
 ./include/linux/log2.h:22:1: warning: ignoring attribute ‘noreturn’ because it conflicts with attribute ‘const’ [-Wattributes]
    22 | int ____ilog2_NaN(void);
       | ^~~
-  CHK     include/generated/asm-offsets.h
-  UPD     include/generated/asm-offsets.h
-  CALL    scripts/checksyscalls.sh
-  CC      init/main.o
-  CHK     include/generated/compile.h
-  CC      init/do_mounts.o
-  HOSTCC  usr/gen_init_cpio
+  gcc-9  -o scripts/dtc/dtc scripts/dtc/dtc.o scripts/dtc/flattree.o scripts/dtc/fstree.o scripts/dtc/data.o scripts/dtc/livetree.o scripts/dtc/treesource.o scripts/dtc/srcpos.o scripts/dtc/checks.o scripts/dtc/util.o scripts/dtc/dtc-lexer.lex.o scripts/dtc/dtc-parser.tab.o  
+  gcc-9 -Wp,-MD,scripts/.asn1_compiler.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89   -I./tools/include -I./include -o scripts/asn1_compiler scripts/asn1_compiler.c  
+set -e; : '  CHK     include/generated/asm-offsets.h'; mkdir -p include/generated/; 	(set -e; echo "#ifndef __ASM_OFFSETS_H__"; echo "#define __ASM_OFFSETS_H__"; echo "/*"; echo " * DO NOT MODIFY."; echo " *"; echo " * This file was generated by Kbuild"; echo " */"; echo ""; sed -ne 	"/^->/{s:->#\(.*\):/* \1 */:; s:^->\([^ ]*\) [\$#]*\([-0-9]*\) \(.*\):#define \1 \2 /* \3 */:; s:^->\([^ ]*\) [\$#]*\([^ ]*\) \(.*\):#define \1 \2 /* \3 */:; s:->::; p;}"; echo ""; echo "#endif" ) < arch/arm/kernel/asm-offsets.s > include/generated/asm-offsets.h.tmp; if [ -r include/generated/asm-offsets.h ] && cmp -s include/generated/asm-offsets.h include/generated/asm-offsets.h.tmp; then rm -f include/generated/asm-offsets.h.tmp; else : '  UPD     include/generated/asm-offsets.h'; mv -f include/generated/asm-offsets.h.tmp include/generated/asm-offsets.h; fi
+  /bin/bash scripts/checksyscalls.sh arm-linux-gnueabihf-gcc -Wp,-MD,./.missing-syscalls.d -nostdinc -isystem /usr/lib/gcc-cross/arm-linux-gnueabihf/10/include -I./arch/arm/include -I./arch/arm/include/generated/uapi -I./arch/arm/include/generated  -I./include -I./arch/arm/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -mlittle-endian -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -fno-dwarf2-cfi-asm -fno-omit-frame-pointer -mapcs -mno-sched-prolog -fno-ipa-sra -mabi=aapcs-linux -mno-thumb-interwork -mfpu=vfp -funwind-tables -marm -D__LINUX_ARM_ARCH__=7 -march=armv5t -Wa,-march=armv7-a -msoft-float -Uarm -fno-delete-null-pointer-checks -Wno-frame-address -O2 -Wframe-larger-than=2048 -fstack-protector-strong -Wno-unused-but-set-variable -Wno-unused-const-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -g -pg -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -Werror=incompatible-pointer-types -fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member    -DKBUILD_BASENAME='"missing_syscalls"'  -DKBUILD_MODNAME='"missing_syscalls"' 
+make -f ./scripts/Makefile.build obj=init
+make -f ./scripts/Makefile.build obj=usr
+/bin/bash ./scripts/mkcompile_h include/generated/compile.h \
+"arm" "y" "y" "arm-linux-gnueabihf-gcc -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -fno-dwarf2-cfi-asm -fno-omit-frame-pointer -mapcs -mno-sched-prolog -fno-ipa-sra -mabi=aapcs-linux -mno-thumb-interwork -mfpu=vfp -funwind-tables -marm -D__LINUX_ARM_ARCH__=7 -march=armv5t -Wa,-march=armv7-a   -msoft-float -Uarm -fno-delete-null-pointer-checks -Wno-frame-address -O2 -Wframe-larger-than=2048 -fstack-protector-strong -Wno-unused-but-set-variable -Wno-unused-const-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls  -fno-var-tracking-assignments -g -pg  -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -Werror=incompatible-pointer-types    -fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member"
+  arm-linux-gnueabihf-gcc -Wp,-MD,init/.main.o.d -nostdinc -isystem /usr/lib/gcc-cross/arm-linux-gnueabihf/10/include -I./arch/arm/include -I./arch/arm/include/generated/uapi -I./arch/arm/include/generated  -I./include -I./arch/arm/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -mlittle-endian -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -fno-dwarf2-cfi-asm -fno-omit-frame-pointer -mapcs -mno-sched-prolog -fno-ipa-sra -mabi=aapcs-linux -mno-thumb-interwork -mfpu=vfp -funwind-tables -marm -D__LINUX_ARM_ARCH__=7 -march=armv5t -Wa,-march=armv7-a -msoft-float -Uarm -fno-delete-null-pointer-checks -Wno-frame-address -O2 -Wframe-larger-than=2048 -fstack-protector-strong -Wno-unused-but-set-variable -Wno-unused-const-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -g -pg -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -Werror=incompatible-pointer-types -fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member -fno-function-sections -fno-data-sections    -DKBUILD_BASENAME='"main"'  -DKBUILD_MODNAME='"main"' -c -o init/.tmp_main.o init/main.c
+  arm-linux-gnueabihf-gcc -Wp,-MD,init/.do_mounts.o.d -nostdinc -isystem /usr/lib/gcc-cross/arm-linux-gnueabihf/10/include -I./arch/arm/include -I./arch/arm/include/generated/uapi -I./arch/arm/include/generated  -I./include -I./arch/arm/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -mlittle-endian -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -fno-dwarf2-cfi-asm -fno-omit-frame-pointer -mapcs -mno-sched-prolog -fno-ipa-sra -mabi=aapcs-linux -mno-thumb-interwork -mfpu=vfp -funwind-tables -marm -D__LINUX_ARM_ARCH__=7 -march=armv5t -Wa,-march=armv7-a -msoft-float -Uarm -fno-delete-null-pointer-checks -Wno-frame-address -O2 -Wframe-larger-than=2048 -fstack-protector-strong -Wno-unused-but-set-variable -Wno-unused-const-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -g -pg -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -Werror=incompatible-pointer-types -fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member -fno-function-sections -fno-data-sections    -DKBUILD_BASENAME='"do_mounts"'  -DKBUILD_MODNAME='"mounts"' -c -o init/.tmp_do_mounts.o init/do_mounts.c
+  gcc-9 -Wp,-MD,usr/.gen_init_cpio.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89     -o usr/gen_init_cpio usr/gen_init_cpio.c  
 In file included from ./include/linux/kernel.h:11,
                  from ./include/linux/list.h:8,
                  from ./include/linux/module.h:9,
@@ -127,7 +151,8 @@ In file included from ./include/linux/kernel.h:11,
    22 | int ____ilog2_NaN(void);
       | ^~~
   UPD     include/generated/compile.h
-  CC      arch/arm/vfp/vfpmodule.o
+make -f ./scripts/Makefile.build obj=arch/arm/vfp
+  arm-linux-gnueabihf-gcc -Wp,-MD,arch/arm/vfp/.vfpmodule.o.d -nostdinc -isystem /usr/lib/gcc-cross/arm-linux-gnueabihf/10/include -I./arch/arm/include -I./arch/arm/include/generated/uapi -I./arch/arm/include/generated  -I./include -I./arch/arm/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -mlittle-endian -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -fno-dwarf2-cfi-asm -fno-omit-frame-pointer -mapcs -mno-sched-prolog -fno-ipa-sra -mabi=aapcs-linux -mno-thumb-interwork -mfpu=vfp -funwind-tables -marm -D__LINUX_ARM_ARCH__=7 -march=armv5t -Wa,-march=armv7-a -msoft-float -Uarm -fno-delete-null-pointer-checks -Wno-frame-address -O2 -Wframe-larger-than=2048 -fstack-protector-strong -Wno-unused-but-set-variable -Wno-unused-const-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -g -pg -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -Werror=incompatible-pointer-types -fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member    -DKBUILD_BASENAME='"vfpmodule"'  -DKBUILD_MODNAME='"vfp"' -c -o arch/arm/vfp/.tmp_vfpmodule.o arch/arm/vfp/vfpmodule.c
 In file included from ./include/linux/kernel.h:11,
                  from ./include/linux/list.h:8,
                  from ./include/linux/kobject.h:20,
@@ -138,64 +163,67 @@ In file included from ./include/linux/kernel.h:11,
 ./include/linux/log2.h:22:1: warning: ignoring attribute ‘noreturn’ because it conflicts with attribute ‘const’ [-Wattributes]
    22 | int ____ilog2_NaN(void);
       | ^~~
-  GEN     usr/initramfs_data.cpio.gz
-  AS      usr/initramfs_data.o
-  LD      usr/built-in.o
-  CC      init/do_mounts_rd.o
+/bin/bash ./scripts/gen_initramfs_list.sh -l -d > usr/.initramfs_data.cpio.d
+  /bin/bash ./scripts/gen_initramfs_list.sh -o usr/initramfs_data.cpio.gz   -d
+  arm-linux-gnueabihf-gcc -Wp,-MD,usr/.initramfs_data.o.d -nostdinc -isystem /usr/lib/gcc-cross/arm-linux-gnueabihf/10/include -I./arch/arm/include -I./arch/arm/include/generated/uapi -I./arch/arm/include/generated  -I./include -I./arch/arm/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -mlittle-endian -D__ASSEMBLY__ -fno-PIE -mabi=aapcs-linux -mno-thumb-interwork -mfpu=vfp -funwind-tables -marm -D__LINUX_ARM_ARCH__=7 -march=armv5t -Wa,-march=armv7-a -include asm/unified.h -msoft-float -Wa,-gdwarf-2 -DINITRAMFS_IMAGE="usr/initramfs_data.cpio.gz"   -c -o usr/initramfs_data.o usr/initramfs_data.S
+   arm-linux-gnueabihf-ld -EL   -r -o usr/built-in.o usr/initramfs_data.o 
+  arm-linux-gnueabihf-gcc -Wp,-MD,init/.do_mounts_rd.o.d -nostdinc -isystem /usr/lib/gcc-cross/arm-linux-gnueabihf/10/include -I./arch/arm/include -I./arch/arm/include/generated/uapi -I./arch/arm/include/generated  -I./include -I./arch/arm/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -mlittle-endian -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -fno-dwarf2-cfi-asm -fno-omit-frame-pointer -mapcs -mno-sched-prolog -fno-ipa-sra -mabi=aapcs-linux -mno-thumb-interwork -mfpu=vfp -funwind-tables -marm -D__LINUX_ARM_ARCH__=7 -march=armv5t -Wa,-march=armv7-a -msoft-float -Uarm -fno-delete-null-pointer-checks -Wno-frame-address -O2 -Wframe-larger-than=2048 -fstack-protector-strong -Wno-unused-but-set-variable -Wno-unused-const-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -g -pg -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -Werror=incompatible-pointer-types -fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member -fno-function-sections -fno-data-sections    -DKBUILD_BASENAME='"do_mounts_rd"'  -DKBUILD_MODNAME='"mounts"' -c -o init/.tmp_do_mounts_rd.o init/do_mounts_rd.c
 In file included from ./include/linux/kernel.h:11,
                  from init/do_mounts_rd.c:11:
 ./include/linux/log2.h:22:1: warning: ignoring attribute ‘noreturn’ because it conflicts with attribute ‘const’ [-Wattributes]
    22 | int ____ilog2_NaN(void);
       | ^~~
-/tmp/ccN79pJK.s: Assembler messages:
-/tmp/ccN79pJK.s:1018: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:1852: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:3586: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:3628: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:3702: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:3762: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:3838: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:3892: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:3966: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4025: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4099: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4158: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4319: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4361: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4434: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4487: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4568: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4618: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4703: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4756: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4837: Error: selected processor does not support `isb ' in ARM mode
-/tmp/ccN79pJK.s:4890: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s: Assembler messages:
+/tmp/ccg2EMBb.s:1018: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:1852: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:3586: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:3628: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:3702: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:3762: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:3838: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:3892: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:3966: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4025: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4099: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4158: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4319: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4361: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4434: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4487: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4568: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4618: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4703: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4756: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4837: Error: selected processor does not support `isb ' in ARM mode
+/tmp/ccg2EMBb.s:4890: Error: selected processor does not support `isb ' in ARM mode
 make[1]: *** [scripts/Makefile.build:294: arch/arm/vfp/vfpmodule.o] Error 1
 make: *** [Makefile:988: arch/arm/vfp] Error 2
-  CC      init/do_mounts_initrd.o
 make: *** Waiting for unfinished jobs....
+  arm-linux-gnueabihf-gcc -Wp,-MD,init/.do_mounts_initrd.o.d -nostdinc -isystem /usr/lib/gcc-cross/arm-linux-gnueabihf/10/include -I./arch/arm/include -I./arch/arm/include/generated/uapi -I./arch/arm/include/generated  -I./include -I./arch/arm/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -mlittle-endian -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -fno-dwarf2-cfi-asm -fno-omit-frame-pointer -mapcs -mno-sched-prolog -fno-ipa-sra -mabi=aapcs-linux -mno-thumb-interwork -mfpu=vfp -funwind-tables -marm -D__LINUX_ARM_ARCH__=7 -march=armv5t -Wa,-march=armv7-a -msoft-float -Uarm -fno-delete-null-pointer-checks -Wno-frame-address -O2 -Wframe-larger-than=2048 -fstack-protector-strong -Wno-unused-but-set-variable -Wno-unused-const-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -g -pg -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -Werror=incompatible-pointer-types -fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member -fno-function-sections -fno-data-sections    -DKBUILD_BASENAME='"do_mounts_initrd"'  -DKBUILD_MODNAME='"mounts"' -c -o init/.tmp_do_mounts_initrd.o init/do_mounts_initrd.c
 In file included from ./include/linux/kernel.h:11,
                  from init/do_mounts_initrd.c:12:
 ./include/linux/log2.h:22:1: warning: ignoring attribute ‘noreturn’ because it conflicts with attribute ‘const’ [-Wattributes]
    22 | int ____ilog2_NaN(void);
       | ^~~
-/tmp/cc1rwfcj.s: Assembler messages:
-/tmp/cc1rwfcj.s:1920: Error: selected processor does not support `cpsid i' in ARM mode
-/tmp/cc1rwfcj.s:2353: Error: selected processor does not support `cpsid i' in ARM mode
-/tmp/cc1rwfcj.s:2498: Error: selected processor does not support `cpsie i' in ARM mode
-/tmp/cc1rwfcj.s:3069: Error: selected processor does not support `cpsie i' in ARM mode
-/tmp/cc1rwfcj.s:3360: Error: selected processor does not support `cpsid i' in ARM mode
-/tmp/cc1rwfcj.s:3415: Error: selected processor does not support `dmb ishst' in ARM mode
-/tmp/cc1rwfcj.s:3470: Error: selected processor does not support `dmb ishst' in ARM mode
+/tmp/ccSV0aSp.s: Assembler messages:
+/tmp/ccSV0aSp.s:1920: Error: selected processor does not support `cpsid i' in ARM mode
+/tmp/ccSV0aSp.s:2353: Error: selected processor does not support `cpsid i' in ARM mode
+/tmp/ccSV0aSp.s:2498: Error: selected processor does not support `cpsie i' in ARM mode
+/tmp/ccSV0aSp.s:3069: Error: selected processor does not support `cpsie i' in ARM mode
+/tmp/ccSV0aSp.s:3360: Error: selected processor does not support `cpsid i' in ARM mode
+/tmp/ccSV0aSp.s:3415: Error: selected processor does not support `dmb ishst' in ARM mode
+/tmp/ccSV0aSp.s:3470: Error: selected processor does not support `dmb ishst' in ARM mode
+/tmp/ccODjXHl.s: Assembler messages:
+/tmp/ccODjXHl.s:1829: Error: selected processor does not support `dmb ish' in ARM mode
+/tmp/ccODjXHl.s:1851: Error: architectural extension `mp' is not allowed for the current base architecture
+/tmp/ccODjXHl.s:1852: Error: selected processor does not support `pldw [r3]' in ARM mode
+/tmp/ccODjXHl.s:1855: Error: selected processor does not support `pld [r3]' in ARM mode
+/tmp/ccODjXHl.s:1867: Error: selected processor does not support `ldrex r2,[r3]' in ARM mode
+/tmp/ccODjXHl.s:1869: Error: selected processor does not support `strex r1,r2,[r3]' in ARM mode
+/tmp/ccODjXHl.s:1882: Error: selected processor does not support `dmb ish' in ARM mode
 make[1]: *** [scripts/Makefile.build:293: init/main.o] Error 1
 make[1]: *** Waiting for unfinished jobs....
-/tmp/ccHl3tTS.s: Assembler messages:
-/tmp/ccHl3tTS.s:1829: Error: selected processor does not support `dmb ish' in ARM mode
-/tmp/ccHl3tTS.s:1851: Error: architectural extension `mp' is not allowed for the current base architecture
-/tmp/ccHl3tTS.s:1852: Error: selected processor does not support `pldw [r3]' in ARM mode
-/tmp/ccHl3tTS.s:1855: Error: selected processor does not support `pld [r3]' in ARM mode
-/tmp/ccHl3tTS.s:1867: Error: selected processor does not support `ldrex r2,[r3]' in ARM mode
-/tmp/ccHl3tTS.s:1869: Error: selected processor does not support `strex r1,r2,[r3]' in ARM mode
-/tmp/ccHl3tTS.s:1882: Error: selected processor does not support `dmb ish' in ARM mode
 make[1]: *** [scripts/Makefile.build:293: init/do_mounts.o] Error 1
+  if [ "-pg" = "-pg" ]; then if [ init/do_mounts_rd.o != "scripts/mod/empty.o" ]; then ./scripts/recordmcount  "init/do_mounts_rd.o"; fi; fi;
+  if [ "-pg" = "-pg" ]; then if [ init/do_mounts_initrd.o != "scripts/mod/empty.o" ]; then ./scripts/recordmcount  "init/do_mounts_initrd.o"; fi; fi;
 make: *** [Makefile:988: init] Error 2
