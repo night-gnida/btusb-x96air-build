@@ -1,5 +1,7 @@
 name: build-btusb
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       kernel_repo:
@@ -14,6 +16,8 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     timeout-minutes: 360
+    permissions:
+      contents: write
     env:
       ARCH: arm
       CROSS_COMPILE: arm-linux-gnueabihf-
@@ -120,3 +124,20 @@ jobs:
             build-vmlinux.log
             build-modules.log
           if-no-files-found: error
+      - name: Publish modules to build branch (no API needed to fetch)
+        run: |
+          mkdir -p out
+          cp artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko artifacts/Module.symvers out/ 2>/dev/null || true
+          cp artifacts/check_ko.py artifacts/patch_vermagic.py out/
+          cp build-vmlinux.log build-modules.log out/
+          cd kit
+          git config user.name "actions-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin build || true
+          git checkout build 2>/dev/null || git checkout --orphan build
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          git add -A ../out 2>/dev/null || true
+          mkdir -p out && cp -r ../out/* out/
+          git add -A out
+          git commit -m "build: btusb modules from kernel ${{ github.event.inputs.kernel_ref || 'v4.9' }} ($(git -C ../linux-4.9 rev-parse --short HEAD 2>/dev/null || echo n/a))" || echo "nothing to commit"
+          for i in $(seq 1 10); do git push origin build && break; echo "push attempt $i failed"; sleep 5; done
