@@ -1,0 +1,5 @@
+map kit/crc_map_v12.txt: 957 entries
+__versions records: 85
+  replaced=27 matched=25 missing=33
+  symbols not in map (keep build-tree CRC): __hci_cmd_sync, __hci_cmd_sync_ev, __stack_chk_fail, __stack_chk_guard, bit_wait_timeout, bt_err, bt_info, btbcm_set_bdaddr, btbcm_setup_apple, btbcm_setup_patchram, btintel_check_bdaddr, btintel_enter_mfg, btintel_exit_mfg, btintel_hw_error, btintel_load_ddc_config, btintel_read_version, btintel_secure_send, btintel_set_bdaddr, btintel_set_diag, btintel_set_diag_mfg, btintel_set_event_mask, btintel_set_event_mask_mfg, btintel_version_info, hci_alloc_dev, hci_free_dev, hci_recv_diag, hci_recv_frame, hci_register_dev, hci_unregister_dev, ktime_get, out_of_line_wait_on_bit_timeout, usb_match_id, wake_up_bit
+PATCH artifacts/btusb.ko -> artifacts/btbcm.ko (370224 bytes written)
