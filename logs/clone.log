@@ -1,17 +1,2 @@
-clone begin 19:34:12 repo= sha=b05b1307892247c76ad6dc3f59921736279a347b
-rm done
-hint: Using 'master' as the name for the initial branch. This default branch name
-hint: will change to "main" in Git 3.0. To configure the initial branch name
-hint: to use in all of your new repositories, which will suppress this warning,
-hint: call:
-hint:
-hint: 	git config --global init.defaultBranch <name>
-hint:
-hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
-hint: 'development'. The just-created branch can be renamed via this command:
-hint:
-hint: 	git branch -m <name>
-hint:
-hint: Disable this message with "git config set advice.defaultBranchName false"
-Initialized empty Git repository in /home/runner/work/btusb-x96air-build/btusb-x96air-build/linux-4.9/.git/
-init+remote done
+69973b83 Linux 4.9
+linux-4.9/drivers/bluetooth/btusb.c

@@ -1,0 +1,18 @@
+./scripts/gcc-version.sh: line 25: arm-linux-gnueabihf-gcc: command not found
+./scripts/gcc-version.sh: line 26: arm-linux-gnueabihf-gcc: command not found
+make: arm-linux-gnueabihf-gcc: No such file or directory
+cat: write error: Broken pipe
+make: arm-linux-gnueabihf-gcc: No such file or directory
+scripts/kconfig/conf  --silentoldconfig Kconfig
+./scripts/gcc-version.sh: line 25: arm-linux-gnueabihf-gcc: command not found
+./scripts/gcc-version.sh: line 26: arm-linux-gnueabihf-gcc: command not found
+make: arm-linux-gnueabihf-gcc: No such file or directory
+cat: write error: Broken pipe
+make: arm-linux-gnueabihf-gcc: No such file or directory
+make: arm-linux-gnueabihf-gcc: No such file or directory
+  CHK     include/config/kernel.release
+make: arm-linux-gnueabihf-gcc: No such file or directory
+Cannot use CONFIG_CC_STACKPROTECTOR_STRONG: -fstack-protector-strong not supported by compiler
+make: *** [Makefile:1066: prepare-compiler-check] Error 1
+make: *** Waiting for unfinished jobs....
+  UPD     include/config/kernel.release
