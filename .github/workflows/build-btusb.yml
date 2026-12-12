@@ -86,7 +86,9 @@ jobs:
             -d CONFIG_BT_HCIBTUSB_RTL \
             -d CONFIG_BT_HCIBTUSB_QCA \
             -d CONFIG_BT_RTL \
-            -d CONFIG_BT_QCA
+            -d CONFIG_BT_QCA \
+            -d CONFIG_CC_STACKPROTECTOR \
+            -d CONFIG_CC_STACKPROTECTOR_STRONG
           grep -E "CONFIG_BT_HCIBTUSB=|CONFIG_BT_HCIBTUSB_BCM=|CONFIG_BT_BCM=|CONFIG_BT_INTEL=|CONFIG_BT_RTL=|CONFIG_BT_QCA=" .config || true
       - name: olddefconfig
         working-directory: linux-4.9
