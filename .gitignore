@@ -1,0 +1,4 @@
+firmware/
+stack-report/
+__pycache__/
+*.hcd

@@ -1,0 +1,163 @@
+name: build-btusb
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      kernel_repo:
+        description: "Git URL ядра (проверенное дерево 4.9, ARCH=arm, Amlogic sm1/s905x3 предпочтительно; см. README)"
+        required: false
+        default: "https://github.com/torvalds/linux"
+      kernel_ref:
+        description: "Ветка/тег/SHA (пример: amlogic-4.9 для khadas/android_kernel_amlogic; torvalds v4.9 — НЕ даёт vermagic 4.9.y без патча)"
+        required: false
+        default: "v4.9"
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash --noprofile --norc -eo pipefail {0}
+    env:
+      ARCH: arm
+      CROSS_COMPILE: arm-linux-gnueabihf-
+      HOSTCC: gcc-10
+      KCFLAGS: "-Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member"
+      VERMAGIC_TARGET: "4.9.y SMP preempt mod_unload modversions ARMv7"
+    steps:
+      - name: Checkout kit
+        uses: actions/checkout@v4
+        with:
+          path: kit
+      - name: Install toolchain and build deps
+        run: |
+          sudo apt-get update 2>&1 | tee apt-update.log
+          sudo apt-get install -y --no-install-recommends \
+            gcc-10-arm-linux-gnueabihf make bc kmod python3 libssl-dev bison flex git \
+            build-essential ca-certificates 2>&1 | tee apt-install.log
+          arm-linux-gnueabihf-gcc-10 --version | head -1
+      - name: Resolve kernel ref (network retry, DPI may reset github)
+        id: ref
+        run: |
+          REPO="${{ github.event.inputs.kernel_repo }}"
+          REF="${{ github.event.inputs.kernel_ref }}"
+          if [ -z "$REPO" ] || [ -z "$REF" ]; then
+            echo "set kernel_repo and kernel_ref inputs (see README)"; exit 7
+          fi
+          for i in $(seq 1 20); do
+            H=$(git ls-remote "$REPO" "refs/heads/$REF" 2>/dev/null | awk '{print $1}')
+            if [ -n "$H" ]; then echo "resolved branch $REF -> $H" | tee resolve.log; echo "sha=$H" >> "$GITHUB_OUTPUT"; exit 0; fi
+            H=$(git ls-remote "$REPO" "refs/tags/$REF" 2>/dev/null | awk '{print $1}')
+            if [ -n "$H" ]; then echo "resolved tag $REF -> $H" | tee resolve.log; echo "sha=$H" >> "$GITHUB_OUTPUT"; exit 0; fi
+            H=$(git ls-remote "$REPO" "$REF" 2>/dev/null | awk '{print $1}')
+            if [ -n "$H" ]; then echo "resolved ref $REF -> $H" | tee resolve.log; echo "sha=$H" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep $((RANDOM % 6 + 2))
+          done
+          git ls-remote "$REPO" 2>&1 | tee resolve.log | head -5
+          echo "Could not resolve ref '$REF' in $REPO" | tee -a resolve.log
+          exit 8
+      - name: Clone kernel tree (retry on DPI resets)
+        run: |
+          REPO="${{ github.event.inputs.kernel_repo }}"
+          SHA="${{ steps.ref.outputs.sha }}"
+          if [ -z "$SHA" ]; then echo "ref not resolved"; exit 9; fi
+          rm -rf linux-4.9
+          git init linux-4.9
+          git -C linux-4.9 remote add origin "$REPO"
+          for i in $(seq 1 25); do
+            if git -C linux-4.9 fetch --depth=1 origin "$SHA" 2>/dev/null; then break; fi
+            echo "fetch attempt $i failed, retry"; sleep $((RANDOM % 6 + 2))
+          done
+          git -C linux-4.9 checkout "$SHA" 2>&1 | tail -2
+          cd linux-4.9 && git log --oneline -1 && ls drivers/bluetooth/btusb.c
+      - name: Place vendor config
+        run: |
+          cp kit/config_v12.txt linux-4.9/.config
+          grep -E "CONFIG_BT=|CONFIG_BT_HCIUART=|CONFIG_MODULES=|CONFIG_MODVERSIONS=|CONFIG_MODULE_SIG|CONFIG_MODULE_FORCE_LOAD|CONFIG_REGMAP=|CONFIG_USB=" linux-4.9/.config
+      - name: Kconfig edits (btusb m, bcm/intel m, rtl/qca off)
+        working-directory: linux-4.9
+        run: |
+          scripts/config -m CONFIG_BT_HCIBTUSB \
+            -e CONFIG_BT_HCIBTUSB_BCM \
+            -m CONFIG_BT_BCM \
+            -m CONFIG_BT_INTEL \
+            -d CONFIG_BT_HCIBTUSB_RTL \
+            -d CONFIG_BT_HCIBTUSB_QCA \
+            -d CONFIG_BT_RTL \
+            -d CONFIG_BT_QCA
+          grep -E "CONFIG_BT_HCIBTUSB=|CONFIG_BT_HCIBTUSB_BCM=|CONFIG_BT_BCM=|CONFIG_BT_INTEL=|CONFIG_BT_RTL=|CONFIG_BT_QCA=" .config
+      - name: olddefconfig
+        working-directory: linux-4.9
+        run: make ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE HOSTCC=$HOSTCC olddefconfig
+      - name: Full build to get Module.symvers (CRC source for modpost)
+        working-directory: linux-4.9
+        run: |
+          make ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE HOSTCC=$HOSTCC KCFLAGS="$KCFLAGS" -j$(nproc) vmlinux 2>&1 | tee ../build-vmlinux.log
+          test -s Module.symvers && wc -l Module.symvers
+      - name: modules_prepare
+        working-directory: linux-4.9
+        run: make ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE HOSTCC=$HOSTCC KCFLAGS="$KCFLAGS" modules_prepare
+      - name: Build bluetooth modules
+        working-directory: linux-4.9
+        run: |
+          make ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE HOSTCC=$HOSTCC KCFLAGS="$KCFLAGS" M=drivers/bluetooth modules 2>&1 | tee ../../build-modules.log
+          ls -l drivers/bluetooth/*.ko
+      - name: Collect artifacts
+        run: |
+          mkdir -p artifacts
+          cp -v linux-4.9/drivers/bluetooth/btusb.ko linux-4.9/drivers/bluetooth/btbcm.ko linux-4.9/drivers/bluetooth/btintel.ko artifacts/ 2>/dev/null || true
+          cp -v linux-4.9/Module.symvers artifacts/
+          cp -v kit/patch_vermagic.py kit/check_ko.py artifacts/
+      - name: Report CRC state before patch (strict, non fatal)
+        run: |
+          python3 kit/check_ko.py --strict --expect-module-layout-crc 0xeb85c1ad artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko || true
+      - name: Patch vermagic to vendor string
+        run: python3 kit/patch_vermagic.py --vermagic "$VERMAGIC_TARGET" artifacts/*.ko
+      - name: Final report after patch
+        run: python3 kit/check_ko.py artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: btusb-build-armv7
+          path: |
+            artifacts/*.ko
+            artifacts/Module.symvers
+            artifacts/*.py
+            build-vmlinux.log
+            build-modules.log
+          if-no-files-found: error
+      - name: Publish logs to build branch on any outcome
+        if: always()
+        run: |
+          mkdir -p logdump
+          cp -v *.log logdump/ 2>/dev/null || true
+          cd kit
+          git config user.name "actions-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin build || true
+          git checkout build 2>/dev/null || git checkout --orphan build
+          mkdir -p logs
+          cp -r ../logdump/* logs/ 2>/dev/null || true
+          git add -A logs
+          git commit -m "ci: logs from run ${{ github.run_id }} (${{ job.status }})" || echo "nothing to commit"
+          for i in $(seq 1 10); do git push origin build && break; echo "push attempt $i failed"; sleep 5; done
+      - name: Publish modules to build branch (no API needed to fetch)
+        run: |
+          mkdir -p out
+          cp artifacts/btusb.ko artifacts/btbcm.ko artifacts/btintel.ko artifacts/Module.symvers out/ 2>/dev/null || true
+          cp artifacts/check_ko.py artifacts/patch_vermagic.py out/
+          cp build-vmlinux.log build-modules.log out/
+          cd kit
+          git config user.name "actions-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin build || true
+          git checkout build 2>/dev/null || git checkout --orphan build
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          git add -A ../out 2>/dev/null || true
+          mkdir -p out && cp -r ../out/* out/
+          git add -A out
+          git commit -m "build: btusb modules from kernel ${{ github.event.inputs.kernel_ref || 'v4.9' }} ($(git -C ../linux-4.9 rev-parse --short HEAD 2>/dev/null || echo n/a))" || echo "nothing to commit"
+          for i in $(seq 1 10); do git push origin build && break; echo "push attempt $i failed"; sleep 5; done
