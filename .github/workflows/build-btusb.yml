@@ -26,7 +26,7 @@ jobs:
       CROSS_COMPILE: arm-linux-gnueabi-
       HOSTCC: gcc-9
       HOSTCFLAGS: "-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu89 -fcommon"
-      KCFLAGS: "-fcommon -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member"
+      KCFLAGS: "-fcommon -march=armv7-a -Wno-array-bounds -Wno-stringop-overflow -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-address-of-packed-member"
       VERMAGIC_TARGET: "4.9.y SMP preempt mod_unload modversions ARMv7"
     steps:
       - name: Checkout kit
