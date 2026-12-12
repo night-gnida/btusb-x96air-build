@@ -51,7 +51,7 @@ Get:13 http://azure.archive.ubuntu.com/ubuntu jammy-security/universe amd64 libs
 Get:14 http://azure.archive.ubuntu.com/ubuntu jammy-security/universe amd64 libubsan1-armel-cross all 12.3.0-1ubuntu1~22.04.4cross1 [975 kB]
 Get:15 http://azure.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 libgcc-10-dev-armel-cross all 10.5.0-1ubuntu1~22.04.3cross1 [819 kB]
 Get:16 http://azure.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 gcc-10-arm-linux-gnueabi amd64 10.5.0-1ubuntu1~22.04.3cross1 [57.0 MB]
-Fetched 117 MB in 3s (35.3 MB/s)
+Fetched 117 MB in 4s (31.6 MB/s)
 Selecting previously unselected package gcc-10-arm-linux-gnueabi-base:amd64.
 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 263483 files and directories currently installed.)
 Preparing to unpack .../00-gcc-10-arm-linux-gnueabi-base_10.5.0-1ubuntu1~22.04.3cross1_amd64.deb ...
