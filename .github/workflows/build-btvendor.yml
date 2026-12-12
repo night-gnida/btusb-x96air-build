@@ -34,7 +34,7 @@ jobs:
         run: |
           CC="$RUNNER_TEMP/ndk/android-ndk-r21e/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi28-clang"
           mkdir -p "$GITHUB_WORKSPACE/out-btvendor"
-          "$CC" -shared -fPIC -O2 -Wall -Werror -Wl,--exclude-libs,ALL -Wl,-soname,libbt-vendor.so -llog -o "$GITHUB_WORKSPACE/out-btvendor/libbt-vendor.so" kit/bt_vendor_hci.c 2>&1 | tee "$GITHUB_WORKSPACE/build-btvendor.log"
+          "$CC" -shared -fPIC -O2 -Wall -Werror -Wl,--exclude-libs,ALL -Wl,--as-needed -Wl,-soname,libbt-vendor.so -llog -o "$GITHUB_WORKSPACE/out-btvendor/libbt-vendor.so" kit/bt_vendor_hci.c 2>&1 | tee "$GITHUB_WORKSPACE/build-btvendor.log"
           ls -l "$GITHUB_WORKSPACE/out-btvendor/libbt-vendor.so" | tee -a "$GITHUB_WORKSPACE/build-btvendor.log"
       - name: Self-check artifact
         run: |
@@ -63,6 +63,7 @@ jobs:
           git commit -m "ci: btvendor logs from run ${{ github.run_id }} (${{ job.status }})" || echo "nothing to commit"
           for i in $(seq 1 10); do git push origin build && break; echo "push attempt $i failed" | tee -a "$GITHUB_WORKSPACE/publish-logs.log"; sleep 5; done
       - name: Publish libbt-vendor.so to build branch
+        if: always()
         run: |
           cd kit
           git config user.name "actions-bot"
