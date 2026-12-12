@@ -119,8 +119,6 @@ static ssize_t drain_hci(void) {
         }
         return n;
     }
-    __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "rx n=%d %02x %02x %02x %02x %02x", (int)n,
-                        buf[0], n > 1 ? buf[1] : 0, n > 2 ? buf[2] : 0, n > 3 ? buf[3] : 0, n > 4 ? buf[4] : 0);
     int t = hci_classify(buf, (size_t)n);
     size_t head = 0;
     size_t total = (size_t)n;
@@ -173,8 +171,6 @@ static int stream_feed(uint8_t *buf, size_t len) {
         else plen = rd[done + 3];
         size_t total = hdr + plen;
         if (rd_len - done < total) break;
-        __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "tx type=%d len=%d %02x %02x %02x",
-                            (int)t, (int)total, rd[done + 1], rd[done + 2], rd[done + 3]);
         size_t off = 0;
         while (off < total && !g_stop) {
             ssize_t w = send(g_hci_fd, rd + done + off, total - off, MSG_NOSIGNAL);
@@ -219,8 +215,6 @@ static void *proxy_loop(void *arg) {
             uint8_t buf[RX_BUF];
             ssize_t n = recv(g_sp[1], buf, RX_BUF, MSG_DONTWAIT);
             if (n > 0) {
-                __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "stack->lib n=%d %02x %02x %02x", (int)n,
-                                    buf[0], n > 1 ? buf[1] : 0, n > 2 ? buf[2] : 0);
                 if (stream_feed(buf, (size_t)n) != 0) break;
             } else if (n == 0) {
                 break;
